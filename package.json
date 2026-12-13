@@ -30,7 +30,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "jest"
+    "test": "jest",
+    "e2e": "npm --prefix e2e test"
   },
   "jest": {
     "preset": "jest-expo",
