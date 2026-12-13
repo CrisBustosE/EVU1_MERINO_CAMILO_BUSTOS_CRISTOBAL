@@ -12,14 +12,17 @@ Corte: 2026-12-13. Los datos salen de salidas reales de esta sesión; lo que es 
 | #14 | `test/e2e-setup` | #13 | Paquete `e2e/` (Appium + WebdriverIO + Mocha), smoke |
 | #15 | `test/e2e-tasks` | #14 | `e2e/specs/tasks.e2e.ts` (7 casos) y `e2e/helpers/tasks.ts` |
 | #16 | `test/e2e-stability` | #15 | `resetApp()` con espera de la tarea, diagnóstico de fallos, evidencia de la Depuración 1 |
+| #17 | `docs/evu3-pixel4-api30` | `main` | Matriz de dispositivos con la corrida en Pixel4_API30 (aporte de Camilo) |
+| #18 | `chore/security-audit` | `main` | Auditoría de seguridad (sección 8) y `.env` en `.gitignore` |
+| #19 | `test/e2e-device-apis` | `main` | `e2e/helpers/device.ts`, specs de permisos (6) y ubicación (5) |
 
-Todos abiertos, sin mergear. Al mergear cada uno hay que cambiar la base del siguiente o hacer rebase.
+Mergeados en `main` (merge commit, no squash): #11 a #18, en el orden #11, #12, #13, #14, #15, #16, #17, #18. El único PR abierto es el #19. Verificado en `main` tras el #16 (`531c449`): `npm test` 21 suites y 139 tests, `tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores, y 1 corrida de `npm run e2e` en Pixel_API34 con 8/8 verdes (124 s).
 
-Rama actual: `test/e2e-stability` (desde `test/e2e-tasks`). Contiene:
+Rama actual: `test/e2e-device-apis` (desde `main`), para los specs de permisos y ubicación. Lo ya integrado en `main` de la cadena:
 - `e2e/wdio.conf.ts`: hook `afterTest` (guarda screenshot y page source en `e2e/logs/` si una prueba falla) y `'appium:autoLaunch': false`.
 - `e2e/helpers/app.ts`: `resetApp()` con espera de la tarea (Depuración 1, sección 4).
 - `docs/img/eva3/` (`pixel-api34-app.png`, `depuracion1-splash-bloqueado.png`, `pixel4-api30-e2e.png`), `docs/evidencia/` y este archivo.
-- El trabajo en `e2e/` (Appium, APK release) está autorizado por el usuario y cubierto por la excepción EVA 3 del PR #11, que se mergea primero.
+- El trabajo en `e2e/` (Appium, APK release) está autorizado por el usuario y cubierto por la excepción EVA 3 del PR #11, ya mergeado.
 
 ## 2. Entorno
 
@@ -87,11 +90,9 @@ Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3
 
 ## 5. Pendientes
 
-- Specs de foto, ubicación y permisos.
+- Specs de foto (permisos y ubicación hechos, sección 9).
 - Segundo caso de depuración con rendimiento (`TaskItem`, build debug con Metro/Profiler).
 - Casos del FAB sobre "Eliminar" y del teclado.
-- Actualizar la sección 1: los PRs #11 a #16 ya están mergeados en `main` (último: `531c449`).
-- Matriz con la fila de Pixel_8 completa (ficha con `wm size`/`wm density`).
 - README final en la raíz. Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
 
 ## 6. Reglas de trabajo
@@ -154,3 +155,25 @@ Rama `chore/security-audit` (desde `main`). Node v26.13.0, npm 11.20.0 (no la v2
 - Sin `ACCESS_BACKGROUND_LOCATION` ni `RECORD_AUDIO`. El código no usa `requestBackgroundPermissionsAsync`.
 
 **Verificación tras revertir.** `npx tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores; `npm test` 21 suites, 139 pruebas verdes; `npx expo install --check` termina con código 1 (8 paquetes, tabla de arriba).
+
+## 9. Tarea 2: specs de permisos y ubicación (PR #19)
+
+**Resultados.** `e2e/specs/permissions.e2e.ts` (6 casos) y `e2e/specs/location.e2e.ts` (5 casos), con helpers en `e2e/helpers/device.ts`.
+
+| Dispositivo | Corridas | Resultado |
+|---|---|---|
+| Pixel_API34 | 3 corridas completas seguidas (smoke 1 + tasks 7 + permisos 6 + ubicación 5 = 19 pruebas) | 3/3 verdes (209, 219, 210 s) |
+| Pixel_API34 | mutación: quitar `blockLocation()` del caso "ubicación bloqueada" (sha256 `d0323c5f…` a `0ea9d95c…`) | el caso falló; restaurado, hash `d0323c5f…` idéntico |
+| Pixel_8 (API 37) | 1 corrida de cada spec nueva | permisos 6/6, ubicación 5/5 (55,3 s y 45,8 s) |
+
+En Pixel_8 no hubo diferencias: el diálogo del sistema (`com.android.permissioncontroller:id/permission_deny_button`), el `START` de `ActivityTaskManager` en logcat y `topResumedActivity` funcionaron igual (los casos que dependen de ellos pasaron). Solo se corrió la suite nueva ahí, no la completa.
+
+**Desviaciones.**
+- `adb emu geo fix` no es fiable en este AVD: 0 de 10 entregas bajo Appium. Se usan los proveedores de prueba de Android (`cmd location providers`, `network` y `gps`): 3 de 3 entregas en ~2 s, activos solo durante el spec de ubicación.
+- Caso de timeout del GPS omitido: con una fuente de ubicación activa en el emulador no se reproduce; lo cubren los tests Jest del servicio.
+- La dirección depende del geocodificador del sistema (puede requerir red): se acepta dirección legible o coordenadas. La precisión varía según la fuente que responda (se vio ± 5, 47 y 68 m), por eso solo se comprueba el formato `± N m`.
+- "Abrir en mapas": el sistema redacta la URI en logcat (`dat=geo:`); las coordenadas no se verifican en E2E, las cubre el test Jest de `maps.ts`.
+
+**Hallazgo de la app (teclado).** Con el teclado abierto, que es el estado inicial del formulario (el título toma el foco), el pie fijo recorta el aviso de permiso y su botón "Abrir ajustes": en el dump los bounds quedan vacíos (`[42,1348][1037,1342]`); con el teclado cerrado son `[42,1348][1037,1572]`. El usuario no ve el mensaje del criterio 14 hasta ocultar el teclado. Los casos de permisos ocultan el teclado antes de pulsar. Captura: `e2e/logs/dump/s3.png` (local, no versionada; falta copiarla a `docs/img/eva3/` si se usa como evidencia). Candidato a Depuración 3, aún sin confirmar como caso.
+
+**Entorno.** Pixel_API34 se reinició en frío durante el trabajo para descartar estado de Google Play Services; el comportamiento de `geo fix` no mejoró después.
