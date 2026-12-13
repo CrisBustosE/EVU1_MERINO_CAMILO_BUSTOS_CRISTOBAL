@@ -1,0 +1,114 @@
+diff --git a/src/components/TaskItem.tsx b/src/components/TaskItem.tsx
+index 962a218..ab7895e 100644
+--- a/src/components/TaskItem.tsx
++++ b/src/components/TaskItem.tsx
+@@ -29,20 +29,33 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
+   const [expanded, setExpanded] = useState(false);
+   const [titleTruncated, setTitleTruncated] = useState(false);
+   const [descTruncated, setDescTruncated] = useState(false);
++  // Texto ya medido: los gemelos solo se montan mientras difiera del actual (editar título/descripción reinicia).
++  const [measuredTitle, setMeasuredTitle] = useState<string | null>(null);
++  const [measuredDesc, setMeasuredDesc] = useState<string | null>(null);
++  const titleMeasured = measuredTitle === task.title;
++  const descMeasured = measuredDesc === task.description;
+ 
+-  const handleTitleMeasurement = useCallback((e: TextLayoutEvent) => {
+-    const lines = e?.nativeEvent?.lines;
+-    if (lines) {
+-      setTitleTruncated(lines.length > 2);
+-    }
+-  }, []);
++  const handleTitleMeasurement = useCallback(
++    (e: TextLayoutEvent) => {
++      const lines = e?.nativeEvent?.lines;
++      if (lines) {
++        setTitleTruncated(lines.length > 2);
++        setMeasuredTitle(task.title);
++      }
++    },
++    [task.title],
++  );
+ 
+-  const handleDescMeasurement = useCallback((e: TextLayoutEvent) => {
+-    const lines = e?.nativeEvent?.lines;
+-    if (lines) {
+-      setDescTruncated(lines.length > 3);
+-    }
+-  }, []);
++  const handleDescMeasurement = useCallback(
++    (e: TextLayoutEvent) => {
++      const lines = e?.nativeEvent?.lines;
++      if (lines) {
++        setDescTruncated(lines.length > 3);
++        setMeasuredDesc(task.description);
++      }
++    },
++    [task.description],
++  );
+ 
+   const toggleExpand = () => {
+     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+@@ -84,15 +97,17 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
+           ) : null}
+ 
+           {/* Textos gemelos invisibles para medición precisa sin numberOfLines */}
+-          <Text
+-            style={[styles.title, styles.measuringText]}
+-            onTextLayout={handleTitleMeasurement}
+-            accessibilityElementsHidden
+-            importantForAccessibility="no-hide-descendants"
+-          >
+-            {task.title}
+-          </Text>
+-          {task.description ? (
++          {!titleMeasured && (
++            <Text
++              style={[styles.title, styles.measuringText]}
++              onTextLayout={handleTitleMeasurement}
++              accessibilityElementsHidden
++              importantForAccessibility="no-hide-descendants"
++            >
++              {task.title}
++            </Text>
++          )}
++          {task.description && !descMeasured ? (
+             <Text
+               style={[styles.description, styles.measuringText]}
+               onTextLayout={handleDescMeasurement}
+diff --git a/src/components/__tests__/TaskItem.test.tsx b/src/components/__tests__/TaskItem.test.tsx
+index 3b6a12a..4559fc3 100644
+--- a/src/components/__tests__/TaskItem.test.tsx
++++ b/src/components/__tests__/TaskItem.test.tsx
+@@ -84,4 +84,32 @@ describe('TaskItem', () => {
+ 
+     expect(getByText(/-33\.45000, -70\.66000/)).toBeTruthy();
+   });
++
++  describe('texto gemelo de medición', () => {
++    type View = Awaited<ReturnType<typeof render>>;
++    const hidden = { includeHiddenElements: true };
++    const twins = (r: View, text: string) =>
++      r.getAllByText(text, hidden).filter((n) => n.props.onTextLayout);
++    const lines = (n: number) => ({ nativeEvent: { lines: Array.from({ length: n }, () => ({})) } });
++    const long = { ...baseTask, title: 'Título', description: 'Descripción larga' };
++    const props = { onEdit: jest.fn(), onDelete: jest.fn() };
++
++    it('se desmonta tras medir y se vuelve a montar al editar título o descripción', async () => {
++      const r = await render(<TaskItem task={long} {...props} />);
++      await fireEvent(twins(r, 'Título')[0], 'textLayout', lines(1));
++      await fireEvent(twins(r, 'Descripción larga')[0], 'textLayout', lines(4));
++      expect(r.queryByText('Ver más')).not.toBeNull();
++      expect(r.getAllByText('Título', hidden)).toHaveLength(1);
++      expect(r.getAllByText('Descripción larga', hidden)).toHaveLength(1);
++
++      await r.rerender(<TaskItem task={{ ...long, title: 'Otro título' }} {...props} />);
++      expect(twins(r, 'Otro título')).toHaveLength(1);
++      expect(r.getAllByText('Descripción larga', hidden)).toHaveLength(1);
++
++      await r.rerender(<TaskItem task={{ ...long, title: 'Otro título', description: 'Nueva' }} {...props} />);
++      expect(twins(r, 'Nueva')).toHaveLength(1);
++      await fireEvent(twins(r, 'Nueva')[0], 'textLayout', lines(1));
++      expect(r.queryByText('Ver más')).toBeNull();
++    });
++  });
+ });

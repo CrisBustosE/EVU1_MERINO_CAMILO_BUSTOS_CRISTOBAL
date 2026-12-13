@@ -562,7 +562,14 @@ Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`doc
 
 #### Caso 2: rendimiento de `TaskItem`
 
-<!-- PENDIENTE: Cristóbal completa (medición con gfxinfo antes y después de optimizar TaskItem) -->
+- **Hipótesis (por lectura del código):** cada tarjeta de la lista renderiza, además del título y la descripción visibles, un texto "gemelo" oculto (`opacity: 0`) por cada uno, solo para medir con `onTextLayout` si hay truncado. Hipótesis: esos nodos extra encarecen el scroll con muchas tareas.
+- **Herramientas:** `adb shell dumpsys gfxinfo` (frames totales, janky y percentiles) con un scroll fijo por `input swipe` (10 ciclos; cada ciclo son 2 swipes de 1200 px, de y=1900 a y=700 y de vuelta, en x=540, 600 ms por swipe), y contadores de montajes, `onTextLayout` y `setState` leídos por logcat en APK instrumentados.
+- **Método:** 50 tareas sembradas por la UI (30 con descripción de 228 caracteres), emulador Pixel_8, APK release. A/B de 15 repeticiones intercaladas (A, B, A, B…), `adb install -r` antes de cada una y comprobación de que "Tarea 50" seguía en la lista. A = `main`; B = variante que monta los gemelos solo hasta medir (propuesta 1). Criterio fijado de antemano: mejora si la mediana de janky % baja 5 puntos o más y los rangos no se solapan; si no, "sin diferencia detectable".
+- **Resultado: sin diferencia detectable.** Mediana de janky %: A 31,56 % y B 31,68 %; los rangos se solapan (A 13,43-74,04 %; B 15,81-59,41 %). Los percentiles p50/p90/p95/p99 tampoco muestran una diferencia clara (tabla en `docs/EVU3_ESTADO.md`, sección 11).
+- **Hallazgo de los contadores:** al montar las 50 tarjetas, los `onTextLayout` son los mismos en A y B (84), pero los `setState` de medición pasan de 84 a 168 (B actualiza dos estados por medición).
+- **Limitaciones:** `gfxinfo` mide el hilo de UI y de render, no el JS. La línea base cambió entre sesiones (mediana de janky % de 15,09 % con n=7 en la primera y 31,56 % con n=15 en el A/B) sin causa conocida. El control con 5 tareas es débil: la lista apenas desplaza y los gestos rebotan en el borde. El emulador tiene p50 de 21 ms (más de 16,7 ms) incluso con 5 tareas. La variación entre repeticiones (13 a 74 %) es mayor que el efecto buscado.
+- **Conclusión:** no se aplicó ninguna optimización a `TaskItem`; la variante probada no se fusionó y queda como diff en `docs/evidencia/caso2-variante-propuesta1.diff`.
+- **Evidencia:** [`caso2-datos.md`](docs/evidencia/caso2-datos.md), [`ab-resumen.txt`](docs/evidencia/ab-resumen.txt), [`ab-tabla.md`](docs/evidencia/ab-tabla.md), [`count-A-logcat.txt`](docs/evidencia/count-A-logcat.txt), [`count-B-logcat.txt`](docs/evidencia/count-B-logcat.txt), [`caso2-variante-propuesta1.diff`](docs/evidencia/caso2-variante-propuesta1.diff); scripts en `e2e/perf/`.
 
 #### Caso 3: teclado cubre el aviso de permiso
 
