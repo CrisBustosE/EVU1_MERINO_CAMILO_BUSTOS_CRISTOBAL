@@ -90,7 +90,7 @@ Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3
 - Specs de foto, ubicación y permisos.
 - Segundo caso de depuración con rendimiento (`TaskItem`, build debug con Metro/Profiler).
 - Casos del FAB sobre "Eliminar" y del teclado.
-- Auditoría ligera: `npm audit`, permisos del manifest.
+- Actualizar la sección 1: los PRs #11 a #16 ya están mergeados en `main` (último: `531c449`).
 - Matriz con la fila de Pixel_8 completa (ficha con `wm size`/`wm density`).
 - README final en la raíz. Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
 
@@ -120,3 +120,37 @@ Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3
 **Caso de depuración 3, candidatos.** FAB sobre el último "Eliminar" y teclado cubriendo botones, solo si se confirman con una captura real.
 
 **Reparto.** Foto, ubicación y permisos los hace el usuario con el agente, salvo que Camilo confirme que se encarga de ubicación y permisos.
+
+## 8. Auditoría de seguridad
+
+Rama `chore/security-audit` (desde `main`). Node v26.13.0, npm 11.20.0 (no la v24.14.1 de la sección 2). Salidas completas en `e2e/logs/` (ignorada por git).
+
+| Hallazgo | Severidad | Acción |
+|---|---|---|
+| Raíz: 28 vulnerabilidades. 10 en el árbol de producción (`--omit=dev`): `cross-spawn`, `@expo/cli`, `zod`, `node-forge`, `ws`, `terser`, `minimatch`, `glob`, `@expo/fingerprint`, `expo`. Las 18 restantes, en jest/jest-expo | 1 crítica, 4 altas, 23 moderadas | Riesgo aceptado; `npm audit fix` revertido (abajo) |
+| e2e/: 33 vulnerabilidades, todas en `devDependencies` (appium, `@wdio/*`, webdriverio, mocha) | 17 altas, 16 moderadas | Riesgo aceptado; `npm audit fix` no se ejecutó: ningún arreglo sin `--force` (todos piden versión mayor o no tienen arreglo) |
+| `.env` no estaba en `.gitignore` (solo `.env*.local`) | baja | Agregado `.env` a `.gitignore` |
+| Secretos: archivos sensibles versionados, claves/tokens en el árbol y en el historial (`git grep`, `git log --all -p`) | — | Sin hallazgos |
+| `SYSTEM_ALERT_WINDOW` en el APK release; el código de la app no lo usa | baja | Anotado, sin cambio: quitarlo exige cambiar `app.json` y recompilar el APK |
+| `npx expo install --check`: 8 paquetes debajo de la versión esperada por el SDK (p. ej. `expo` 58.0.19, esperada ~58.1.3) | — (compatibilidad) | Anotado, sin cambio |
+
+**Cifras (`npm audit`).**
+
+| Paquete | Crítica | Alta | Moderada | Total |
+|---|---|---|---|---|
+| Raíz, antes | 1 | 4 | 23 | 28 |
+| Raíz `--omit=dev`, antes | 1 | 4 | 5 | 10 |
+| Raíz, después (lock revertido) | 1 | 4 | 23 | 28 |
+| e2e/, antes y después (sin fix) | 0 | 17 | 16 | 33 |
+
+**Por qué no se aplicó el fix en la raíz.** `npm audit fix` (sin `--force`) cambió en el lock dos dependencias directas: `expo` 58.0.19 → 58.0.26 y `jest-expo` 58.0.15 → 58.0.16. En total cambiaron 198 entradas del lock, y se agregaron módulos nativos (`expo-constants`, `expo-font`). Habría que recompilar el APK y repetir el E2E. Se revirtió con `git checkout package-lock.json` + `npm ci`; el lock queda igual a `main`.
+
+**Riesgo aceptado.** Las 10 de producción vienen de Expo CLI, Metro y el middleware de desarrollo de React Native (`npm explain`). Que ninguna llegue al APK es inferencia por esa ruta; no se revisó el bundle. La crítica (`cross-spawn`, advisory "cross-spawn: Command injection on Windows when spawning batch files") afecta al equipo de desarrollo, no a la app. El driver uiautomator2 (en `e2e/.appium`) no lo cubre `npm audit`.
+
+**Permisos.**
+- `app.json`: `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`; textos de cámara, galería y ubicación en uso; `microphonePermission: false`.
+- `npx expo config --type introspect`: agrega `INTERNET`, `SYSTEM_ALERT_WINDOW`, `VIBRATE`, `READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion` 32), y `RECORD_AUDIO` con `tools:node="remove"`.
+- APK release (`aapt dump permissions` sobre `app-release.apk` del Escritorio, `com.anonymous.todoapp` 1.0.0; es el APK de la matriz: Camilo lo instaló desde ese archivo con `adb install` para las 3 corridas, dato del usuario): ubicación aproximada y precisa, `INTERNET`, `READ_EXTERNAL_STORAGE`/`WRITE_EXTERNAL_STORAGE` (`maxSdkVersion` 32), `SYSTEM_ALERT_WINDOW`, `VIBRATE`, `CAMERA` y `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` del propio paquete.
+- Sin `ACCESS_BACKGROUND_LOCATION` ni `RECORD_AUDIO`. El código no usa `requestBackgroundPermissionsAsync`.
+
+**Verificación tras revertir.** `npx tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores; `npm test` 21 suites, 139 pruebas verdes; `npx expo install --check` termina con código 1 (8 paquetes, tabla de arriba).
