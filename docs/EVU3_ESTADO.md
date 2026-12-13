@@ -13,13 +13,13 @@ Corte: 2026-12-13. Los datos salen de salidas reales de esta sesión; lo que es 
 | #15 | `test/e2e-tasks` | #14 | `e2e/specs/tasks.e2e.ts` (7 casos) y `e2e/helpers/tasks.ts` |
 | #16 | `test/e2e-stability` | #15 | `resetApp()` con espera de la tarea, diagnóstico de fallos, evidencia de la Depuración 1 |
 
-Todos abiertos, sin mergear. Al mergear cada uno hay que cambiar la base del siguiente o hacer rebase.
+Todos mergeados en `main` (merge commit, no squash) en el orden #11, #12, #13, #14, #15, #16; no quedan PRs abiertos de la cadena. Verificado en `main` (`531c449`): `npm test` 21 suites y 139 tests, `tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores, y 1 corrida de `npm run e2e` en Pixel_API34 con 8/8 verdes (124 s).
 
-Rama actual: `test/e2e-stability` (desde `test/e2e-tasks`). Contiene:
+Rama actual: `test/e2e-device-apis` (desde `main`), para los specs de permisos y ubicación. Lo ya integrado en `main` de la cadena:
 - `e2e/wdio.conf.ts`: hook `afterTest` (guarda screenshot y page source en `e2e/logs/` si una prueba falla) y `'appium:autoLaunch': false`.
 - `e2e/helpers/app.ts`: `resetApp()` con espera de la tarea (Depuración 1, sección 4).
 - `docs/img/eva3/` (`pixel-api34-app.png`, `depuracion1-splash-bloqueado.png`), `docs/evidencia/` y este archivo.
-- El trabajo en `e2e/` (Appium, APK release) está autorizado por el usuario y cubierto por la excepción EVA 3 del PR #11, que se mergea primero.
+- El trabajo en `e2e/` (Appium, APK release) está autorizado por el usuario y cubierto por la excepción EVA 3 del PR #11, ya mergeado.
 
 ## 2. Entorno
 
@@ -86,7 +86,6 @@ Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el
 - Segundo caso de depuración con rendimiento (`TaskItem`, build debug con Metro/Profiler).
 - Casos del FAB sobre "Eliminar" y del teclado.
 - Auditoría ligera: `npm audit`, permisos del manifest.
-- Matriz con la fila de Pixel_8 completa (ficha con `wm size`/`wm density`).
 - README final en la raíz. Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
 
 ## 6. Reglas de trabajo
