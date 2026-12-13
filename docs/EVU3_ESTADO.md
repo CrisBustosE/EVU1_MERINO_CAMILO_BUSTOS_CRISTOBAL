@@ -19,7 +19,7 @@ Todos mergeados en `main` (merge commit, no squash) en el orden #11, #12, #13, #
 Rama actual: `test/e2e-device-apis` (desde `main`), para los specs de permisos y ubicación. Lo ya integrado en `main` de la cadena:
 - `e2e/wdio.conf.ts`: hook `afterTest` (guarda screenshot y page source en `e2e/logs/` si una prueba falla) y `'appium:autoLaunch': false`.
 - `e2e/helpers/app.ts`: `resetApp()` con espera de la tarea (Depuración 1, sección 4).
-- `docs/img/eva3/` (`pixel-api34-app.png`, `depuracion1-splash-bloqueado.png`), `docs/evidencia/` y este archivo.
+- `docs/img/eva3/` (`pixel-api34-app.png`, `depuracion1-splash-bloqueado.png`, `pixel4-api30-e2e.png`), `docs/evidencia/` y este archivo.
 - El trabajo en `e2e/` (Appium, APK release) está autorizado por el usuario y cubierto por la excepción EVA 3 del PR #11, ya mergeado.
 
 ## 2. Entorno
@@ -28,7 +28,9 @@ Rama actual: `test/e2e-device-apis` (desde `main`), para los specs de permisos y
 |---|---|---|
 | Pixel_8 | Android 17 / API 37 | 1080x2400, 420 dpi, x86_64 (verificado con `adb shell getprop`/`wm`) |
 | Pixel_API34 | Android 14 / API 34 | 1080x2400, 420 dpi, x86_64 (verificado con `adb shell getprop`/`wm`) |
+| Pixel4_API30 | Android 11 / API 30 | 1080x2280, 440 dpi, x86_64, imagen Google APIs; 2048 MB de RAM, 2 núcleos (verificado por Camilo con `getprop`/`wm`; dato del usuario) |
 
+- Pixel4_API30 corre en el equipo de Camilo (dato del usuario): Intel Core i3-10110U, 12 GB de RAM, Windows 11, aceleración WHPX. El emulador dibuja por software (el driver Vulkan de la GPU integrada no es compatible). APK release compilado por Cristóbal e instalado con `adb install`, sin compilar en ese equipo.
 - Levantar el emulador: `emulator -list-avds` y `emulator -avd <nombre>` (comandos del plan EVU3; no los ejecuté yo). Con `adb devices` se lee el udid.
 - Variables: `E2E_APK` (ruta del APK), `E2E_UDID` (por defecto `emulator-5554`), `E2E_DEVICE_NAME` (por defecto `Pixel_8`, solo etiqueta).
 - APK release: `android/app/build/outputs/apk/release/app-release.apk`. Se compila con Gradle, un build a la vez.
@@ -46,8 +48,11 @@ Rama actual: `test/e2e-device-apis` (desde `main`), para los specs de permisos y
 | Pixel_API34 | 3 seguidas | 3/3 verdes | 1:38, 1:44, 1:40 |
 | Pixel_API34 | desinstalar + suite, ciclos 1 y 2 | verdes | 1:47, 1:42 |
 | Pixel_API34 | primera corrida en frío, ciclo 3, ciclo 1 con `autoLaunch:false` | 1 fallo cada una (`fab-add-task`) | 2:19, 2:22, 2:14 |
+| Pixel4_API30 | 3 (16:29, 17:07 y 17:11 UTC) | 3/3 verdes (8/8 en cada una) | 5:02, 4:13, 4:12 |
 
 Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el fallo de `fab-add-task` (3 de 8). Desglose: primera corrida en frío (falló), 3 seguidas (verdes), ciclos 1 y 2 de desinstalar + suite (verdes), ciclo 3 (falló), ciclo 1 con `autoLaunch:false` (falló). En Pixel_8, 6 corridas sin este fallo (3 tras corregir esperas, 3 antes; el único fallo de esas 3 fue otro: ordenar, por no esperar la lista).
+
+Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3 / 9,4 / 9,8 s; tareas 4m 0,5 s / 3m 41,6 s / 3m 35,8 s. Entre la corrida 1 y la 2 se actualizó `main` con `git pull` (sin cambios en `e2e/`). Captura de la corrida 1: `docs/img/eva3/pixel4-api30-e2e.png`. El total es el tiempo completo que informa WebdriverIO (incluye levantar Appium y crear la sesión de cada archivo de pruebas), por eso no coincide con la suma de smoke y tareas. El tiempo es mayor que en Pixel_8 y Pixel_API34 por el equipo anfitrión y el renderizado por software, no por la app.
 
 ## 4. Depuración 1: `fab-add-task` no aparece (splash bloqueado)
 
@@ -116,7 +121,41 @@ Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el
 
 **Reparto.** Foto, ubicación y permisos los hace el usuario con el agente, salvo que Camilo confirme que se encarga de ubicación y permisos.
 
-## 8. Tarea 2: specs de permisos y ubicación (PR #19)
+## 8. Auditoría de seguridad
+
+Rama `chore/security-audit` (desde `main`). Node v26.13.0, npm 11.20.0 (no la v24.14.1 de la sección 2). Salidas completas en `e2e/logs/` (ignorada por git).
+
+| Hallazgo | Severidad | Acción |
+|---|---|---|
+| Raíz: 28 vulnerabilidades. 10 en el árbol de producción (`--omit=dev`): `cross-spawn`, `@expo/cli`, `zod`, `node-forge`, `ws`, `terser`, `minimatch`, `glob`, `@expo/fingerprint`, `expo`. Las 18 restantes, en jest/jest-expo | 1 crítica, 4 altas, 23 moderadas | Riesgo aceptado; `npm audit fix` revertido (abajo) |
+| e2e/: 33 vulnerabilidades, todas en `devDependencies` (appium, `@wdio/*`, webdriverio, mocha) | 17 altas, 16 moderadas | Riesgo aceptado; `npm audit fix` no se ejecutó: ningún arreglo sin `--force` (todos piden versión mayor o no tienen arreglo) |
+| `.env` no estaba en `.gitignore` (solo `.env*.local`) | baja | Agregado `.env` a `.gitignore` |
+| Secretos: archivos sensibles versionados, claves/tokens en el árbol y en el historial (`git grep`, `git log --all -p`) | — | Sin hallazgos |
+| `SYSTEM_ALERT_WINDOW` en el APK release; el código de la app no lo usa | baja | Anotado, sin cambio: quitarlo exige cambiar `app.json` y recompilar el APK |
+| `npx expo install --check`: 8 paquetes debajo de la versión esperada por el SDK (p. ej. `expo` 58.0.19, esperada ~58.1.3) | — (compatibilidad) | Anotado, sin cambio |
+
+**Cifras (`npm audit`).**
+
+| Paquete | Crítica | Alta | Moderada | Total |
+|---|---|---|---|---|
+| Raíz, antes | 1 | 4 | 23 | 28 |
+| Raíz `--omit=dev`, antes | 1 | 4 | 5 | 10 |
+| Raíz, después (lock revertido) | 1 | 4 | 23 | 28 |
+| e2e/, antes y después (sin fix) | 0 | 17 | 16 | 33 |
+
+**Por qué no se aplicó el fix en la raíz.** `npm audit fix` (sin `--force`) cambió en el lock dos dependencias directas: `expo` 58.0.19 → 58.0.26 y `jest-expo` 58.0.15 → 58.0.16. En total cambiaron 198 entradas del lock, y se agregaron módulos nativos (`expo-constants`, `expo-font`). Habría que recompilar el APK y repetir el E2E. Se revirtió con `git checkout package-lock.json` + `npm ci`; el lock queda igual a `main`.
+
+**Riesgo aceptado.** Las 10 de producción vienen de Expo CLI, Metro y el middleware de desarrollo de React Native (`npm explain`). Que ninguna llegue al APK es inferencia por esa ruta; no se revisó el bundle. La crítica (`cross-spawn`, advisory "cross-spawn: Command injection on Windows when spawning batch files") afecta al equipo de desarrollo, no a la app. El driver uiautomator2 (en `e2e/.appium`) no lo cubre `npm audit`.
+
+**Permisos.**
+- `app.json`: `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`; textos de cámara, galería y ubicación en uso; `microphonePermission: false`.
+- `npx expo config --type introspect`: agrega `INTERNET`, `SYSTEM_ALERT_WINDOW`, `VIBRATE`, `READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion` 32), y `RECORD_AUDIO` con `tools:node="remove"`.
+- APK release (`aapt dump permissions` sobre `app-release.apk` del Escritorio, `com.anonymous.todoapp` 1.0.0; es el APK de la matriz: Camilo lo instaló desde ese archivo con `adb install` para las 3 corridas, dato del usuario): ubicación aproximada y precisa, `INTERNET`, `READ_EXTERNAL_STORAGE`/`WRITE_EXTERNAL_STORAGE` (`maxSdkVersion` 32), `SYSTEM_ALERT_WINDOW`, `VIBRATE`, `CAMERA` y `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` del propio paquete.
+- Sin `ACCESS_BACKGROUND_LOCATION` ni `RECORD_AUDIO`. El código no usa `requestBackgroundPermissionsAsync`.
+
+**Verificación tras revertir.** `npx tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores; `npm test` 21 suites, 139 pruebas verdes; `npx expo install --check` termina con código 1 (8 paquetes, tabla de arriba).
+
+## 9. Tarea 2: specs de permisos y ubicación (PR #19)
 
 **Resultados.** `e2e/specs/permissions.e2e.ts` (6 casos) y `e2e/specs/location.e2e.ts` (5 casos), con helpers en `e2e/helpers/device.ts`.
 
