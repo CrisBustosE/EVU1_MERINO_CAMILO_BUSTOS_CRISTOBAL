@@ -500,14 +500,14 @@ La pauta nombra herramientas del ecosistema Ionic; estas son las equivalentes qu
 
 **APK release en vez de Expo Go.** Appium necesita una app instalada en el emulador, así que ahora se compila la app (`npm run android:build`). Primero se validó el entorno con un build debug ([`docs/EVU3_SETUP_WINDOWS.md`](docs/EVU3_SETUP_WINDOWS.md)); la suite usa el APK release, que no depende de Metro. Es un cambio aditivo (excepción EVA 3 en [`AGENTS.md`](AGENTS.md)): la app sigue funcionando en Expo Go.
 
-Fuera de alcance: backend, sincronización y cifrado, por indicación del profesor; sin simulador de iOS, por no tener macOS.
+Por indicación del profesor, el centro de la EVA 3 son las pruebas automatizadas; por eso quedan fuera de alcance el backend, la sincronización y el cifrado. Sin simulador de iOS, por no tener macOS.
 
 ### Configuración de emuladores
 
 | Dispositivo | Sistema | Pantalla | Equipo | Qué se ejecutó |
 |---|---|---|---|---|
-| Pixel_8 (AVD) | Android 17 / API 37, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8; specs de permisos y ubicación por separado |
-| Pixel_API34 (AVD) | Android 14 / API 34, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8 y suite de 19 |
+| Pixel_8 (AVD) | Android 17 / API 37, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8, specs de permisos y ubicación por separado, y suite de 21 |
+| Pixel_API34 (AVD) | Android 14 / API 34, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8 y suite de 19 (antes de #21) |
 | Pixel4_API30 (AVD) | Android 11 / API 30, x86_64, Google APIs | 1080x2280, 440 dpi | Camilo (i3-10110U, 12 GB, WHPX; renderizado por software) | Suite de 8 |
 | iPhone 14 (físico) | iOS 27.2.1 | — | Camilo | Pruebas manuales en Expo Go (Unidad 3): 9/9 (crear, título vacío, editar, foto, ubicación, abrir en Apple Maps, ordenar, persistencia al cerrar y reabrir, y eliminar con modal) |
 
@@ -531,7 +531,7 @@ Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`doc
 | PowerShell bloqueaba `npm` | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` |
 | Timeout al descargar Gradle | `networkTimeout=120000` en `gradle-wrapper.properties` |
 | Dos builds de Gradle a la vez (bloqueo) | `gradlew --stop` y regla de un build a la vez |
-| Java no descargaba el SDK (IPv6 tras CGNAT) | `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true` |
+| Java intentaba IPv6 al descargar el SDK | `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true` |
 | Rutas de más de 260 caracteres en la compilación C++ | Rutas largas en Windows, CMake 3.31.6 (Ninja 1.12.1) y proyecto en `C:\dev\todo` |
 | AVD `Medium_Phone_API_37.0` se cerraba al abrir | Se reemplazó por `Pixel_8` |
 | Pixel4_API30: el driver Vulkan de la GPU integrada no es compatible | El emulador dibuja por software |
@@ -562,15 +562,34 @@ Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`doc
 
 #### Caso 2: rendimiento de `TaskItem`
 
-<!-- Cristóbal completa -->
+<!-- PENDIENTE: Cristóbal completa (medición con gfxinfo antes y después de optimizar TaskItem) -->
 
-#### Caso 3: teclado
+#### Caso 3: teclado cubre el aviso de permiso
 
-<!-- Cristóbal completa -->
+- **Síntoma:** con el teclado abierto (estado inicial del formulario: el título tiene `autoFocus`), el aviso de permiso de ubicación y su botón "Abrir ajustes" no se ven. En Pixel_8 el aviso llega con borde superior en y=1348 e inferior en y=1342 (alto negativo) con teclado, y con `[1348,1572]` sin teclado. También ocurre en Pixel4_API30 (Android 11): tras denegar, `permission-notice-location` no está en el árbol y `input-title` conserva el foco.
+- **Herramientas:** `uiautomator dump` (`bounds`), capturas, logcat, y un caso E2E de regresión con el teclado abierto (en el APK anterior, ubicación falla y cámara pasa).
+- **Hipótesis descartadas:** que el aviso de cámara también se perdiera (queda más arriba y su caso pasó con el APK anterior) y que se perdiera contenido (existe y es alcanzable al desplazar).
+- **Causa:** el pie fijo queda sobre el teclado y el `ScrollView` se achica (en Pixel_8, hasta y=1342, con el pie desde 1384); el aviso cae bajo su borde. El campo conserva el foco y, según lo observado con el intento A, el diálogo del sistema devuelve el teclado (inferencia, no medición directa).
+- **Intento A (descartado):** `scrollToEnd` al aparecer el aviso (`onContentSizeChange` y `onLayout`). Pasaron los casos nuevos, pero apareció una regresión: en el escenario c (aviso de permiso, tocar el título) los `bounds` del campo eran `[0,0]`, título fuera de vista.
+- **Solución B:** `Keyboard.dismiss()` al pulsar "Agregar ubicación", "Tomar foto" y "Elegir de galería", antes de pedir el permiso (`dismissKeyboardThen` en `TaskFormScreen.tsx`). Se retiró el código de scroll.
+- **Resultado (Pixel_8):** escenarios a a e visibles (c pasó de `[0,0]` a `[403,529]`; en e el teclado no vuelve y el aviso queda en `[1348,1572]`); `permissions.e2e.ts` 8/8 en 3 corridas tras arranque en frío; suite completa de 21: 3/3 verdes (232, 236, 253 s), sin líneas `ANR` en sus logcats. Jest: 142 pruebas. Con A hubo 1 fallo en 7 corridas completas: un ANR de la app Ajustes del sistema ("Settings isn't responding") dejó su diálogo sobre la pantalla; se atribuye al emulador y no volvió en las corridas 4 a 7; muestra pequeña, sin relación demostrada con el cambio.
+- **Tradeoff:** al tocar un campo con el aviso ya visible, el teclado se reabre y el aviso puede volver a quedar bajo el pliegue hasta desplazar. No se midió el aviso tras reabrir el teclado. Además, antes de reiniciar el emulador, `permissions.e2e.ts` falló en 5 de 5 corridas (en 4, el caso de cámara y, en cascada, el `beforeEach`; en 1, el primer caso por `fab-add-task` aún no visible); tras un arranque en frío pasó 8/8 en 3 de 3 corridas. Se atribuye al estado del emulador, sin descartar del todo una influencia de B.
+- **Después en Pixel4_API30:** <!-- PENDIENTE: Camilo corre la suite con el APK nuevo -->
+- **Evidencia:** [`depuracion3-corrida3-anr-ajustes.txt`](docs/evidencia/depuracion3-corrida3-anr-ajustes.txt), [`depuracion3-gradle-build.txt`](docs/evidencia/depuracion3-gradle-build.txt), [`depuracion3-pixel4-xml.txt`](docs/evidencia/depuracion3-pixel4-xml.txt).
+
+| Teclado abierto: aviso fuera de vista | Tras el scroll (intento A) | Teclado cerrado: aviso visible |
+|:---:|:---:|:---:|
+| <img src="docs/img/eva3/depuracion3-1-teclado-abierto.png" width="180" alt="Formulario con el teclado abierto y sin el aviso de permiso"> | <img src="docs/img/eva3/depuracion3-2-tras-scroll.png" width="180" alt="Formulario desplazado al final con el aviso visible"> | <img src="docs/img/eva3/depuracion3-3-teclado-cerrado.png" width="180" alt="Formulario con el teclado cerrado y el aviso visible"> |
+| Demuestra el defecto en Pixel_8: el aviso queda bajo el borde del `ScrollView`. | Demuestra que el scroll muestra el aviso, pero deja el título fuera de vista. | Demuestra que el aviso existe y solo lo tapaba el teclado. |
+
+| Solución B: título visible | Defecto en Pixel4_API30 | ANR de Ajustes (corrida 3, intento A) |
+|:---:|:---:|:---:|
+| <img src="docs/img/eva3/depuracion3-4-opcionB-titulo-visible.png" width="180" alt="Formulario con el aviso y el título visibles tras Keyboard.dismiss"> | <img src="docs/img/eva3/depuracion3-pixel4-aviso-oculto.jpeg" width="180" alt="Pixel4_API30 con el teclado abierto y sin el aviso de permiso"> | <img src="docs/img/eva3/depuracion3-corrida3-anr-ajustes.png" width="180" alt="Diálogo 'Settings isn't responding' sobre la pantalla"> |
+| Demuestra que con B el título (escenario c) queda visible. | Demuestra el mismo defecto en un segundo dispositivo (captura de Camilo). | Demuestra el único fallo de la suite con A: un ANR del sistema, no de la app. |
 
 ### Pruebas automatizadas
 
-**Jest:** `npm test` ejecuta **139 pruebas en 21 suites** (8 más que en la Unidad 2, agregadas con los `testID`; verificado en `main`, [`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 1).
+**Jest:** `npm test` ejecuta **142 pruebas en 21 suites** (3 más que antes, que verifican `Keyboard.dismiss()` en el formulario; [`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 10).
 
 **Appium (E2E).** La suite vive en `e2e/` (WebdriverIO + Mocha) y prueba el APK release en el emulador. Cada prueba parte de un estado limpio con `resetApp()`; los selectores son los `testID` de la app, leídos de la jerarquía real de la pantalla; si una prueba falla, el hook `afterTest` guarda captura y árbol de la pantalla en `e2e/logs/`.
 
@@ -585,10 +604,8 @@ npm run e2e
 |---|:---:|---|
 | `smoke.e2e.ts` | 1 | La app abre y muestra el título y el botón "+" |
 | `tasks.e2e.ts` | 7 | Crear, título vacío, editar, eliminar (cancelar y confirmar), persistencia al reabrir, ordenar por los 3 criterios, "Ver más / Ver menos" |
-| `permissions.e2e.ts` | 6 | No pide permisos al iniciar; ubicación denegada (aviso, "Abrir ajustes" y guardar sin ubicación); ubicación bloqueada sin diálogo; "Abrir ajustes" abre los ajustes del sistema y se vuelve a la app; cámara denegada (la galería sigue disponible); cámara bloqueada |
+| `permissions.e2e.ts` | 8 | No pide permisos al iniciar; ubicación denegada (aviso, "Abrir ajustes" y guardar sin ubicación); ubicación bloqueada sin diálogo; "Abrir ajustes" abre los ajustes del sistema y se vuelve a la app; cámara denegada (la galería sigue disponible); cámara bloqueada; y dos casos con teclado abierto (aviso visible sobre el pie fijo) para ubicación y cámara denegadas |
 | `location.e2e.ts` | 5 | Registrar ubicación (dirección o coordenadas con precisión); se muestra en la lista; quitarla antes de guardar; "Abrir en mapas" lanza un intent `geo:`; solo lectura al editar |
-
-Los specs de permisos y ubicación están en el PR #19, aún sin fusionar.
 
 **Resultados, suite de 8 (smoke + tareas):**
 
@@ -602,17 +619,15 @@ Los specs de permisos y ubicación están en el PR #19, aún sin fusionar.
 
 El tiempo total incluye levantar Appium y crear la sesión de cada spec. Pixel4_API30 es más lento por el equipo anfitrión y el renderizado por software, no por la app.
 
-**Resultados, specs de permisos y ubicación (PR #19):**
-
-<!-- verificar tras fusionar #19 -->
+**Resultados, suite de 21 y specs de permisos y ubicación:**
 
 | Dispositivo | Corridas | Resultado | Tiempo |
 |---|---|---|---|
-| Pixel_API34 | 3 seguidas de la suite completa (19 pruebas) | 3/3 verdes | 209, 219, 210 s |
-| Pixel_8 | 1 de cada spec | permisos 6/6, ubicación 5/5 | 55,3 s y 45,8 s |
-| Pixel4_API30 | <!-- Camilo completa: suite de 19 en Pixel4_API30 --> | | |
+| Pixel_8 | 3 seguidas de la suite completa (21 pruebas), APK final | 3/3 verdes | 232, 236, 253 s |
+| Pixel_API34 | 3 seguidas de la suite de 19 (antes de #21) | 3/3 verdes | 209, 219, 210 s |
+| Pixel4_API30 | <!-- PENDIENTE: Camilo completa: suite de 19 en Pixel4_API30 --> | | |
 
-Como control, al quitar el bloqueo del permiso en el caso "ubicación bloqueada" la prueba falla; al restaurarlo vuelve a pasar.
+Fuente: [`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), secciones 9 y 10. Como control, al quitar el bloqueo del permiso en el caso "ubicación bloqueada" la prueba falla; al restaurarlo vuelve a pasar.
 
 **Límites de la suite E2E:** el timeout del GPS no se reproduce con una fuente de ubicación activa y queda cubierto por Jest; la dirección depende del geocodificador del sistema, por eso se acepta dirección o coordenadas; el sistema oculta la URI del intent de mapas en logcat, así que las coordenadas las verifica el test Jest de `maps.ts`.
 
@@ -630,6 +645,8 @@ Auditoría ligera ([`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección "Audit
 
 Las 10 vulnerabilidades "de producción" están, según su ruta de dependencias (`npm explain`), en herramientas de desarrollo (Expo CLI, Metro y el middleware de desarrollo de React Native), no en el código de la app; no se revisó el bundle del APK para confirmarlo. `npm audit fix` actualizaba `expo` y `jest-expo` y agregaba módulos nativos, lo que obligaba a recompilar y repetir el E2E, así que se revirtió.
 
+Las pruebas E2E de permisos (no se pide ningún permiso al iniciar; la denegación y el bloqueo se manejan sin fallar) y los tests Jest del servicio de permisos son pruebas de seguridad automatizadas (mínimo privilegio), complementarias a la auditoría.
+
 ### Proceso
 
 El responsable es quien escribió los commits del PR.
@@ -644,8 +661,9 @@ El responsable es quien escribió los commits del PR.
 | #16 | `test/e2e-stability` | Cristóbal | Camilo | Corrección de `resetApp()` (Depuración 1) y diagnóstico de fallos |
 | #17 | `docs/evu3-pixel4-api30` | Camilo | Fusionado por Camilo | Corridas en Pixel4_API30 |
 | #18 | `chore/security-audit` | Camilo | Fusionado por Cristóbal | Auditoría de seguridad y `.env` en `.gitignore` |
-| #19 | `test/e2e-device-apis` | Cristóbal | Pendiente | Specs de permisos (6) y ubicación (5) |
-| — | `docs/evu3-readme` | Camilo | Pendiente | Esta sección del README |
+| #19 | `test/e2e-device-apis` | Cristóbal | Fusionado por Cristóbal | Specs de permisos y ubicación |
+| #20 | `docs/evu3-readme` | Camilo | Fusionado por Cristóbal | Sección de la Unidad 3 del README |
+| #21 | `fix/form-keyboard-notices` | Cristóbal | Fusionado por Cristóbal | Corrección del teclado (Depuración 3) y regresión E2E |
 
 ## Uso de agentes de IA
 
@@ -654,6 +672,8 @@ Usamos agentes de IA como herramienta de apoyo durante el desarrollo, siguiendo 
 La revisión humana y las pruebas en un dispositivo real fueron parte de cada etapa. Por ejemplo, al probar con Expo Go en un teléfono Android detectamos que el botón "Ver más" no aparecía en tareas largas. Nuestra hipótesis fue que, con `numberOfLines`, el evento `onTextLayout` no informaba las líneas del texto completo, así que pedimos al agente medir con un texto gemelo invisible sin `numberOfLines`. Después del cambio, comprobamos en el teléfono que el botón aparecía solo en los textos largos.
 
 También medimos el contraste de los colores: el blanco sobre el azul y el rojo originales daba 3,29:1 y 3,73:1, por debajo del mínimo de 4,5:1 definido en `docs/4_DESIGN.md`. Se oscurecieron a `#2B6CB0` y `#C53030` (5,42:1 y 5,47:1). Cada cambio se verificó con `npx tsc --noEmit` y revisado a través de Pull Requests en GitHub antes de integrarse a la rama principal.
+
+En la Unidad 3 los agentes trabajaron con bloques de instrucciones con reglas fijas (no inventar datos, no debilitar aserciones, sin commit ni push sin confirmación, un build de Gradle a la vez). Los diffs de código se revisaron antes de cada commit por Cristóbal, con apoyo de un segundo asistente de IA distinto del agente que escribía el código, y el commit solo se hacía tras su confirmación; los PR los revisó Camilo. Los controles de mutación (por ejemplo, quitar `blockLocation()` y comprobar que el caso falla) se verificaron con el hash del archivo antes y después. Toda cifra del informe sale de una tabla verificada en [`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md): así se corrigió un "3 de 12" sin sustento por "3 de 8".
 
 ## Coevaluación del equipo
 
