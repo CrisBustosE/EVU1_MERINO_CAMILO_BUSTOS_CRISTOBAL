@@ -1,0 +1,2 @@
+12-13 22:24:43.493 20890 20910 I ReactNativeJS: PERFCOUNT {"mount":47,"layout":84,"set":168}
+12-13 22:24:51.127 20890 20910 I ReactNativeJS: PERFCOUNT {"mount":50,"layout":90,"set":180}

@@ -91,7 +91,7 @@ Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3
 ## 5. Pendientes
 
 - Specs de foto (permisos y ubicación hechos, sección 9).
-- Segundo caso de depuración con rendimiento (`TaskItem`, build debug con Metro/Profiler).
+- Caso 2 (rendimiento) cerrado como resultado negativo (sección 11).
 - Casos del FAB sobre "Eliminar" (el del teclado está resuelto: sección 10).
 - README final en la raíz. Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
 
@@ -237,3 +237,35 @@ Suite completa con B: 3 de 3 verdes, sin líneas `ANR` en sus logcats. **Inciden
 **g) Compromiso de B.** Al tocar un campo (título o descripción) con el aviso ya visible, el teclado se reabre y el aviso vuelve a quedar bajo el pliegue hasta que el usuario desplaza. **No se midió** el aviso tras reabrir el teclado; en los escenarios solo se midieron los `bounds` de los campos.
 
 **h) Evidencia adicional.** Capturas de los escenarios con B en `e2e/logs/escenario-B/` (local, no versionada).
+
+## 11. Caso 2: rendimiento de `TaskItem` (resultado negativo)
+
+Rama `perf/taskitem-measure`, base `main` en `ccd4085`. Pixel_8 (API 37), APK release de `main` (sha256 `8640d03d…`) contra la variante B (sha256 `ce974924…`, no fusionada; diff en `docs/evidencia/caso2-variante-propuesta1.diff`). Datos y protocolo: `docs/evidencia/caso2-datos.md`; scripts: `e2e/perf/`. Crudo por repetición en `e2e/logs/perf/` (ignorada por git, 147 MB). Criterio fijado antes de medir: mejora si la mediana de janky % baja 5 puntos o más y los rangos no se solapan.
+
+**A/B**: 50 tareas, 15 repeticiones por condición intercaladas (A, B, A, B…), `adb install -r` antes de cada una, "Tarea 50" presente tras los 30 installs. Mediana [rango]:
+
+| | Frames | Janky | Janky % | p50 | p90 | p95 | p99 |
+|---|---|---|---|---|---|---|---|
+| A baseline | 564 [416-670] | 178 [90-308] | 31,56 [13,43-74,04] | 23 [18-30] | 38 [32-57] | 48 [36-69] | 69 [53-97] |
+| B variante | 546 [409-658] | 173 [104-247] | 31,68 [15,81-59,41] | 22 [17-24] | 38 [19-46] | 48 [27-65] | 65 [40-121] |
+
+Diferencia de medianas de janky %: +0,12 puntos. **Resultado: sin diferencia detectable.** Las 15+15 cifras de janky % por repetición están en `docs/evidencia/ab-tabla.md`.
+
+**Contadores** (APK instrumentados con `e2e/perf/instrument.js`, logcat `PERFCOUNT`; los APK instrumentados no se versionan; el script que los genera está en `e2e/perf/`):
+
+| | Montajes | `onTextLayout` | `setState` de medición |
+|---|---|---|---|
+| A, al abrir | 47 | 84 | 84 |
+| B, al abrir | 47 | 84 | 168 |
+| A, tras recorrer la lista | 50 | 90 | 90 |
+| B, tras recorrer la lista | 50 | 90 | 180 |
+
+**Limitaciones.**
+- `gfxinfo` mide el hilo de UI y de render, no el JS.
+- Línea base distinta entre sesiones: mediana de janky % de 15,09 % (n=7, primera medición de A) y 31,56 % (n=15, A/B), sin causa conocida.
+- Control de 5 tareas débil: la lista apenas desplaza y los gestos rebotan en el borde (n=7, janky % 7,6 [5,18-10,91]); no se usa como evidencia.
+- El emulador da p50 de 21 ms (más de 16,7 ms) incluso con 5 tareas.
+- Dispersión entre repeticiones (13 a 74 %) mayor que el efecto buscado.
+- Los percentiles de la tabla son los de `gfxinfo` por repetición; se reporta su mediana.
+
+**Conclusión.** No se aplicó ninguna optimización a `TaskItem`. Evidencia: `docs/evidencia/caso2-datos.md`, `ab-resumen.txt`, `ab-tabla.md`, `count-A-logcat.txt`, `count-B-logcat.txt`, `caso2-variante-propuesta1.diff`.
