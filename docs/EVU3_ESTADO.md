@@ -12,9 +12,11 @@ Corte: 2026-12-13. Los datos salen de salidas reales de esta sesión; lo que es 
 | #14 | `test/e2e-setup` | #13 | Paquete `e2e/` (Appium + WebdriverIO + Mocha), smoke |
 | #15 | `test/e2e-tasks` | #14 | `e2e/specs/tasks.e2e.ts` (7 casos) y `e2e/helpers/tasks.ts` |
 | #16 | `test/e2e-stability` | #15 | `resetApp()` con espera de la tarea, diagnóstico de fallos, evidencia de la Depuración 1 |
+| #17 | `docs/evu3-pixel4-api30` | `main` | Matriz de dispositivos con la corrida en Pixel4_API30 (aporte de Camilo) |
+| #18 | `chore/security-audit` | `main` | Auditoría de seguridad (sección 8) y `.env` en `.gitignore` |
 | #19 | `test/e2e-device-apis` | `main` | `e2e/helpers/device.ts`, specs de permisos (6) y ubicación (5) |
 
-Todos mergeados en `main` (merge commit, no squash) en el orden #11, #12, #13, #14, #15, #16; no quedan PRs abiertos de la cadena. Verificado en `main` (`531c449`): `npm test` 21 suites y 139 tests, `tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores, y 1 corrida de `npm run e2e` en Pixel_API34 con 8/8 verdes (124 s).
+Mergeados en `main` (merge commit, no squash): #11 a #18, en el orden #11, #12, #13, #14, #15, #16, #17, #18. El único PR abierto es el #19. Verificado en `main` tras el #16 (`531c449`): `npm test` 21 suites y 139 tests, `tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores, y 1 corrida de `npm run e2e` en Pixel_API34 con 8/8 verdes (124 s).
 
 Rama actual: `test/e2e-device-apis` (desde `main`), para los specs de permisos y ubicación. Lo ya integrado en `main` de la cadena:
 - `e2e/wdio.conf.ts`: hook `afterTest` (guarda screenshot y page source en `e2e/logs/` si una prueba falla) y `'appium:autoLaunch': false`.
@@ -88,10 +90,9 @@ Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3
 
 ## 5. Pendientes
 
-- Specs de foto (permisos y ubicación hechos, sección 8).
+- Specs de foto (permisos y ubicación hechos, sección 9).
 - Segundo caso de depuración con rendimiento (`TaskItem`, build debug con Metro/Profiler).
 - Casos del FAB sobre "Eliminar" y del teclado.
-- Auditoría ligera: `npm audit`, permisos del manifest.
 - README final en la raíz. Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
 
 ## 6. Reglas de trabajo
