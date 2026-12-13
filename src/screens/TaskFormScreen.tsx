@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ScrollView,
   Platform,
+  Keyboard,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
@@ -61,6 +62,14 @@ export default function TaskFormScreen({ route, navigation, onSave }: TaskFormSc
     photo.commit(photo.photoUri);
     navigation.goBack();
   }
+
+  // El título tiene autoFocus: con el teclado abierto el pie fijo deja el ScrollView bajo y el aviso de permiso o el error
+  // quedarían fuera de vista. Se cierra el teclado (y se quita el foco, para que no vuelva tras el diálogo del sistema)
+  // antes de pedir el permiso o abrir la acción.
+  const dismissKeyboardThen = (action: () => void) => () => {
+    Keyboard.dismiss();
+    action();
+  };
 
   const isAndroid = Platform.OS === 'android';
   // Único lugar del cálculo del offset inferior del pie fijo (Android): ajustar aquí si
@@ -135,8 +144,8 @@ export default function TaskFormScreen({ route, navigation, onSave }: TaskFormSc
             permissionStatus={photo.permissionStatus}
             busy={photo.busy}
             hasError={photo.error !== undefined}
-            onTakePhoto={photo.takePhoto}
-            onPickFromGallery={photo.pickFromGallery}
+            onTakePhoto={dismissKeyboardThen(photo.takePhoto)}
+            onPickFromGallery={dismissKeyboardThen(photo.pickFromGallery)}
             onRemovePhoto={photo.removePhoto}
           />
           <LocationField
@@ -146,7 +155,7 @@ export default function TaskFormScreen({ route, navigation, onSave }: TaskFormSc
             busy={place.busy}
             error={place.error}
             readOnly={existing !== undefined}
-            onAdd={place.capture}
+            onAdd={dismissKeyboardThen(place.capture)}
             onRemove={place.remove}
             testID="location-text"
           />

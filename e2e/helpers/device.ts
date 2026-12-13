@@ -79,15 +79,21 @@ export function foregroundPackage(): string {
   return /u0 ([\w.]+)\//.exec(line ?? '')?.[1] ?? '';
 }
 
-/** Abre el formulario. Con el teclado abierto el pie fijo recorta los avisos de permiso, así que se oculta si hace falta. */
-export async function openForm({ hideKeyboard = false } = {}): Promise<void> {
-  await byTestId('fab-add-task').click();
-  await byTestId('input-title').waitForDisplayed();
-  if (hideKeyboard) await hideKeyboardIfShown();
+/**
+ * Rectángulo del elemento tal como lo informa UiAutomator2 (`[l,t][r,b]`). Un elemento recortado por un ScrollView
+ * llega con alto cero o negativo, o ni siquiera aparece en el árbol: ambos casos devuelven alto <= 0.
+ */
+export async function boundsOf(testId: string): Promise<{ top: number; bottom: number }> {
+  const element = byTestId(testId);
+  if (!(await element.isExisting())) return { top: 0, bottom: 0 };
+  const [, top = 0, , bottom = 0] = ((await element.getAttribute('bounds')) ?? '').match(/\d+/g)?.map(Number) ?? [];
+  return { top, bottom };
 }
 
-async function hideKeyboardIfShown(): Promise<void> {
-  if (await driver.isKeyboardShown()) await driver.hideKeyboard();
+/** Abre el formulario; el teclado queda abierto porque el título tiene autoFocus. */
+export async function openForm(): Promise<void> {
+  await byTestId('fab-add-task').click();
+  await byTestId('input-title').waitForDisplayed();
 }
 
 /** Pulsa "Agregar ubicación" y envía la posición simulada hasta que aparece. La petición espera una actualización nueva. */

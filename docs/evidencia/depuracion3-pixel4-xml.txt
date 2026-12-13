@@ -1,0 +1,19 @@
+# Depuración 3 en Pixel4_API30: extracto del árbol de la pantalla tras denegar el permiso de ubicación
+# Fuente: e2e/logs/pixel4/hook-ubicacion-denegada.xml (23.986 bytes; carpeta ignorada por git, no versionada).
+#   Captura del hook afterTest de Camilo. Aquí solo van los nodos relevantes, no el XML completo.
+# Dispositivo (dato de Camilo, no verificado en esta sesión): Pixel4_API30, 1080x2280, Android 11.
+# Ventana (atributo de <hierarchy>): width=1080 height=2148.
+
+ScrollView exterior (no desplazable)  bounds=[0,0][1080,2280]   scrollable=false
+ScrollView del formulario             bounds=[0,237][1080,1280] scrollable=true
+input-title                           bounds=[44,367][1036,499] focused=true     <- el título conserva el foco: teclado abierto
+btn-add-location                      bounds=[44,1140][431,1261] focused=false
+btn-save                              bounds=[554,1324][1036,1464]               <- el pie fijo empieza en y=1324, bajo el ScrollView (termina en 1280)
+
+permission-notice-location            AUSENTE del árbol
+permission-notice-location-settings   AUSENTE del árbol
+
+# Lectura: tras denegar el permiso el aviso debería renderizarse debajo de btn-add-location (y=1261), pero el ScrollView
+# termina en y=1280 (achicado por el teclado, pie fijo desde 1324). El aviso queda fuera del área visible y UiAutomator
+# no lo incluye en el árbol. Es el mismo defecto medido en Pixel_8 (docs/EVU3_ESTADO.md, caso de depuración 3).
+# Captura de pantalla de Camilo: docs/img/eva3/depuracion3-pixel4-aviso-oculto.jpeg

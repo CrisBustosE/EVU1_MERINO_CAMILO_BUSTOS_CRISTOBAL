@@ -17,15 +17,18 @@ jest.mock('../../services/haptics', () => ({
 }));
 
 import React from 'react';
-import { TextInput } from 'react-native';
+import { Keyboard, TextInput } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { captureLocation } from '../../services/location';
+import { pickFromGallery, takePhoto } from '../../services/photoPicker';
 import { hapticSuccess } from '../../services/haptics';
 import type { Task } from '../../types';
 import TaskFormScreen from '../TaskFormScreen';
 
 const mockedCaptureLocation = captureLocation as jest.MockedFunction<typeof captureLocation>;
+const mockedTakePhoto = takePhoto as jest.MockedFunction<typeof takePhoto>;
+const mockedPickFromGallery = pickFromGallery as jest.MockedFunction<typeof pickFromGallery>;
 
 type FormProps = React.ComponentProps<typeof TaskFormScreen>;
 
@@ -107,6 +110,23 @@ describe('TaskFormScreen: ubicación y háptica', () => {
 
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][0].location).toBeUndefined();
+  });
+
+  describe('cierra el teclado antes de pedir permisos o abrir la acción', () => {
+    // El título tiene autoFocus: con el teclado abierto el pie fijo deja fuera de vista el aviso de permiso (Depuración 3).
+    it.each(['Tomar foto', 'Elegir de galería', 'Agregar ubicación'])('"%s"', async (label) => {
+      const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
+      mockedTakePhoto.mockResolvedValue({ status: 'canceled' });
+      mockedPickFromGallery.mockResolvedValue({ status: 'canceled' });
+      mockedCaptureLocation.mockResolvedValue({ status: 'denied' });
+      const { getByText } = await renderForm();
+      dismissSpy.mockClear();
+
+      await fireEvent.press(getByText(label));
+
+      expect(dismissSpy).toHaveBeenCalledTimes(1);
+      dismissSpy.mockRestore();
+    });
   });
 
   it('agregar ubicación la guarda con su dirección en la tarea', async () => {
