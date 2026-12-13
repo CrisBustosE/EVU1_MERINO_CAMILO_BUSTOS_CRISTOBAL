@@ -7,3 +7,9 @@ export async function resetApp(): Promise<void> {
   execFileSync('adb', ['-s', UDID, 'shell', 'pm', 'clear', APP_PACKAGE], { stdio: 'pipe' });
   await driver.activateApp(APP_PACKAGE);
 }
+
+/** Cierra y vuelve a abrir la app SIN borrar datos (para probar persistencia). */
+export async function restartApp(): Promise<void> {
+  await driver.terminateApp(APP_PACKAGE);
+  await driver.activateApp(APP_PACKAGE);
+}
