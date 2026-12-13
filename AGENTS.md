@@ -11,3 +11,10 @@ Antes de cualquier tarea, leer obligatoriamente en este orden:
 Todo el código generado debe cumplir lo definido en los cinco documentos.
 
 Si un documento contradice a otro, o el código contradice a algún documento, **no decidas por tu cuenta**: avisa explícitamente la contradicción encontrada y detente a esperar una decisión antes de continuar.
+
+## Excepción EVA 3
+
+- Para la EVA 3 se permite compilar un development build de Android (`npm run android:build`), porque las pruebas automatizadas con Appium necesitan una app instalable en el emulador.
+- Es **aditivo**: la app debe seguir funcionando en Expo Go. No se agregan librerías ni código que requieran módulos nativos fuera de Expo Go sin consultar antes.
+- Los criterios de aceptación de los documentos 1 a 5 no cambian.
+- Referencias: [`docs/EVU3_PLAN.md`](./docs/EVU3_PLAN.md) y [`docs/EVU3_SETUP_WINDOWS.md`](./docs/EVU3_SETUP_WINDOWS.md).
