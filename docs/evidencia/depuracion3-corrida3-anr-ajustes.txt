@@ -1,0 +1,294 @@
+
+> todo-app@1.0.0 e2e
+> npm --prefix e2e test
+
+
+> todo-app-e2e@1.0.0 test
+> wdio run wdio.conf.ts
+
+
+Execution of 4 workers started at 2026-12-13T19:26:04.135Z
+
+[0-0] RUNNING in Android on Android - file:///C:/dev/todo/e2e/specs/location.e2e.ts
+[0-0] PASSED in Android on Android - file:///C:/dev/todo/e2e/specs/location.e2e.ts
+[0-1] RUNNING in Android on Android - file:///C:/dev/todo/e2e/specs/permissions.e2e.ts
+[0-1] Error in "Permisos."Abrir ajustes" lleva a los ajustes del sistema y se puede volver a la app"
+Error: waitUntil condition timed out after 10000ms
+    at <anonymous> (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:6476:13)
+    at async Browser.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\permissions.e2e.ts:112:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-1] Error in "Permisos.cámara denegada en el diálogo: aviso, la galería sigue disponible y se puede guardar sin foto"
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async openForm (C:\dev\todo\e2e\helpers\device.ts:95:3)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\permissions.e2e.ts:117:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-1] Error in "Permisos.cámara bloqueada: el aviso aparece al instante, sin diálogo del sistema"
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async openForm (C:\dev\todo\e2e\helpers\device.ts:95:3)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\permissions.e2e.ts:131:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-1] FAILED in Android on Android - file:///C:/dev/todo/e2e/specs/permissions.e2e.ts
+[0-2] RUNNING in Android on Android - file:///C:/dev/todo/e2e/specs/smoke.e2e.ts
+[0-2] Error in "Smoke.abre la app y muestra el título y el botón flotante"
+Error: Expect $(`android=new UiSelector().text("Mis Tareas")`) to be displayed
+
+Expected: "displayed"
+Received: "not displayed"
+    at Context.<anonymous> (C:\dev\todo\e2e\specs\smoke.e2e.ts:11:40)
+    at Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1232:10)
+    at Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:34)
+[0-2] FAILED in Android on Android - file:///C:/dev/todo/e2e/specs/smoke.e2e.ts
+[0-3] RUNNING in Android on Android - file:///C:/dev/todo/e2e/specs/tasks.e2e.ts
+[0-3] Error in "Tareas.crea una tarea con título y descripción y la muestra en la lista"
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:12:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-3] Error in "Tareas.con el título vacío muestra el error y no guarda la tarea"
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:22:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-3] Error in "Tareas.edita una tarea y muestra el título nuevo"
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:35:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-3] Error in "Tareas.eliminar: cancelar conserva la tarea y confirmar la quita"
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:45:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-3] Error in "Tareas.la tarea persiste al cerrar y reabrir la app (sin borrar datos)"
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:56:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-3] Error in "Tareas.ordena la lista según la opción elegida"
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:68:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-3] Error in "Tareas.una descripción larga se puede expandir con "Ver más" y contraer con "Ver menos""
+Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+    at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+    at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+    at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+    at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+    at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:86:5)
+    at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+    at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[0-3] FAILED in Android on Android - file:///C:/dev/todo/e2e/specs/tasks.e2e.ts
+
+ "spec" Reporter:
+------------------------------------------------------------------
+[app-release.apk Android #0-0] Running: app-release.apk on Android
+[app-release.apk Android #0-0] Session ID: 4344ebce-2370-403c-93b0-27c8fb6a8eea
+[app-release.apk Android #0-0]
+[app-release.apk Android #0-0] » specs\location.e2e.ts
+[app-release.apk Android #0-0] Ubicación
+[app-release.apk Android #0-0]    ✓ con permiso concedido registra la ubicación y muestra dirección o coordenadas con su precisión
+[app-release.apk Android #0-0]    ✓ la ubicación guardada se muestra en la lista junto a la tarea
+[app-release.apk Android #0-0]    ✓ quitar la ubicación antes de guardar vuelve al botón y la tarea se guarda sin ubicación
+[app-release.apk Android #0-0]    ✓ "Abrir en mapas" lanza un intent VIEW con esquema geo: hacia la app de mapas
+[app-release.apk Android #0-0]    ✓ al editar, la ubicación es de solo lectura y se conserva
+[app-release.apk Android #0-0]
+[app-release.apk Android #0-0] 5 passing (52.4s)
+------------------------------------------------------------------
+[app-release.apk Android #0-1] Running: app-release.apk on Android
+[app-release.apk Android #0-1] Session ID: c1be6e14-cd6c-469f-ab4a-455f603e9265
+[app-release.apk Android #0-1]
+[app-release.apk Android #0-1] » specs\permissions.e2e.ts
+[app-release.apk Android #0-1] Permisos
+[app-release.apk Android #0-1]    ✓ no pide ningún permiso al iniciar la app ni al abrir el formulario
+[app-release.apk Android #0-1]    ✓ ubicación denegada en el diálogo: aviso con "Abrir ajustes" y se puede guardar sin ubicación
+[app-release.apk Android #0-1]    ✓ ubicación denegada con el teclado abierto: el aviso queda visible, por encima del pie fijo
+[app-release.apk Android #0-1]    ✓ cámara denegada con el teclado abierto: el aviso queda visible, por encima del pie fijo
+[app-release.apk Android #0-1]    ✓ ubicación bloqueada: el aviso aparece al instante, sin diálogo del sistema
+[app-release.apk Android #0-1]    ✖ "Abrir ajustes" lleva a los ajustes del sistema y se puede volver a la app
+[app-release.apk Android #0-1]    ✖ cámara denegada en el diálogo: aviso, la galería sigue disponible y se puede guardar sin foto
+[app-release.apk Android #0-1]    ✖ cámara bloqueada: el aviso aparece al instante, sin diálogo del sistema
+[app-release.apk Android #0-1]
+[app-release.apk Android #0-1] 5 passing (1m 44.2s)
+[app-release.apk Android #0-1] 3 failing
+[app-release.apk Android #0-1]
+[app-release.apk Android #0-1] 1) Permisos "Abrir ajustes" lleva a los ajustes del sistema y se puede volver a la app
+[app-release.apk Android #0-1] waitUntil condition timed out after 10000ms
+[app-release.apk Android #0-1] Error: waitUntil condition timed out after 10000ms
+[app-release.apk Android #0-1]     at <anonymous> (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:6476:13)
+[app-release.apk Android #0-1]     at async Browser.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-1]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\permissions.e2e.ts:112:5)
+[app-release.apk Android #0-1]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-1]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[app-release.apk Android #0-1]
+[app-release.apk Android #0-1] 2) Permisos cámara denegada en el diálogo: aviso, la galería sigue disponible y se puede guardar sin foto
+[app-release.apk Android #0-1] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-1] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-1]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-1]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-1]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-1]     at async openForm (C:\dev\todo\e2e\helpers\device.ts:95:3)
+[app-release.apk Android #0-1]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\permissions.e2e.ts:117:5)
+[app-release.apk Android #0-1]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-1]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[app-release.apk Android #0-1]
+[app-release.apk Android #0-1] 3) Permisos cámara bloqueada: el aviso aparece al instante, sin diálogo del sistema
+[app-release.apk Android #0-1] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-1] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-1]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-1]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-1]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-1]     at async openForm (C:\dev\todo\e2e\helpers\device.ts:95:3)
+[app-release.apk Android #0-1]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\permissions.e2e.ts:131:5)
+[app-release.apk Android #0-1]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-1]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+------------------------------------------------------------------
+[app-release.apk Android #0-2] Running: app-release.apk on Android
+[app-release.apk Android #0-2] Session ID: 24b9a06e-88ff-4132-87b1-0f0f6dc9ce46
+[app-release.apk Android #0-2]
+[app-release.apk Android #0-2] » specs\smoke.e2e.ts
+[app-release.apk Android #0-2] Smoke
+[app-release.apk Android #0-2]    ✖ abre la app y muestra el título y el botón flotante
+[app-release.apk Android #0-2]
+[app-release.apk Android #0-2] 1 failing (16.6s)
+[app-release.apk Android #0-2]
+[app-release.apk Android #0-2] 1) Smoke abre la app y muestra el título y el botón flotante
+[app-release.apk Android #0-2] Expect $(`android=new UiSelector().text("Mis Tareas")`) to be displayed
+
+Expected: "displayed"
+Received: "not displayed"
+[app-release.apk Android #0-2] Error: Expect $(`android=new UiSelector().text("Mis Tareas")`) to be displayed
+[app-release.apk Android #0-2]
+[app-release.apk Android #0-2] Expected: "displayed"
+[app-release.apk Android #0-2] Received: "not displayed"
+[app-release.apk Android #0-2]     at Context.<anonymous> (C:\dev\todo\e2e\specs\smoke.e2e.ts:11:40)
+[app-release.apk Android #0-2]     at Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1232:10)
+[app-release.apk Android #0-2]     at Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:34)
+------------------------------------------------------------------
+[app-release.apk Android #0-3] Running: app-release.apk on Android
+[app-release.apk Android #0-3] Session ID: 1913cdbe-e90a-4c6f-87d2-3428882c0bfd
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] » specs\tasks.e2e.ts
+[app-release.apk Android #0-3] Tareas
+[app-release.apk Android #0-3]    ✖ crea una tarea con título y descripción y la muestra en la lista
+[app-release.apk Android #0-3]    ✖ con el título vacío muestra el error y no guarda la tarea
+[app-release.apk Android #0-3]    ✖ edita una tarea y muestra el título nuevo
+[app-release.apk Android #0-3]    ✖ eliminar: cancelar conserva la tarea y confirmar la quita
+[app-release.apk Android #0-3]    ✖ la tarea persiste al cerrar y reabrir la app (sin borrar datos)
+[app-release.apk Android #0-3]    ✖ ordena la lista según la opción elegida
+[app-release.apk Android #0-3]    ✖ una descripción larga se puede expandir con "Ver más" y contraer con "Ver menos"
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] 7 failing (1m 59.6s)
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] 1) Tareas crea una tarea con título y descripción y la muestra en la lista
+[app-release.apk Android #0-3] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-3]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-3]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-3]     at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+[app-release.apk Android #0-3]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:12:5)
+[app-release.apk Android #0-3]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-3]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] 2) Tareas con el título vacío muestra el error y no guarda la tarea
+[app-release.apk Android #0-3] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-3]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-3]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-3]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:22:5)
+[app-release.apk Android #0-3]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-3]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] 3) Tareas edita una tarea y muestra el título nuevo
+[app-release.apk Android #0-3] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-3]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-3]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-3]     at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+[app-release.apk Android #0-3]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:35:5)
+[app-release.apk Android #0-3]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-3]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] 4) Tareas eliminar: cancelar conserva la tarea y confirmar la quita
+[app-release.apk Android #0-3] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-3]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-3]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-3]     at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+[app-release.apk Android #0-3]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:45:5)
+[app-release.apk Android #0-3]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-3]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] 5) Tareas la tarea persiste al cerrar y reabrir la app (sin borrar datos)
+[app-release.apk Android #0-3] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-3]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-3]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-3]     at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+[app-release.apk Android #0-3]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:56:5)
+[app-release.apk Android #0-3]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-3]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] 6) Tareas ordena la lista según la opción elegida
+[app-release.apk Android #0-3] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-3]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-3]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-3]     at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+[app-release.apk Android #0-3]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:68:5)
+[app-release.apk Android #0-3]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-3]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+[app-release.apk Android #0-3]
+[app-release.apk Android #0-3] 7) Tareas una descripción larga se puede expandir con "Ver más" y contraer con "Ver menos"
+[app-release.apk Android #0-3] Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3] Error: Can't call click on element with selector "android=new UiSelector().resourceId("fab-add-task")" because element wasn't found
+[app-release.apk Android #0-3]     at implicitWait (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:743:13)
+[app-release.apk Android #0-3]     at async Element.elementErrorHandlerCallbackFn (C:\dev\todo\e2e\node_modules\webdriverio\build\node.js:10490:23)
+[app-release.apk Android #0-3]     at async Element.wrapCommandFn (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1100:23)
+[app-release.apk Android #0-3]     at async createTask (C:\dev\todo\e2e\helpers\tasks.ts:6:3)
+[app-release.apk Android #0-3]     at async Context.<anonymous> (C:\dev\todo\e2e\specs\tasks.e2e.ts:86:5)
+[app-release.apk Android #0-3]     at async Context.executeAsync (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1231:20)
+[app-release.apk Android #0-3]     at async Context.testFrameworkFnWrapper (C:\dev\todo\e2e\node_modules\@wdio\utils\build\index.js:1312:14)
+
+
+Spec Files:	 1 passed, 3 failed, 4 total (100% completed) in 00:05:13  
+

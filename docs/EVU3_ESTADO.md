@@ -92,7 +92,7 @@ Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3
 
 - Specs de foto (permisos y ubicación hechos, sección 9).
 - Segundo caso de depuración con rendimiento (`TaskItem`, build debug con Metro/Profiler).
-- Casos del FAB sobre "Eliminar" y del teclado.
+- Casos del FAB sobre "Eliminar" (el del teclado está resuelto: sección 10).
 - README final en la raíz. Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
 
 ## 6. Reglas de trabajo
@@ -177,3 +177,63 @@ En Pixel_8 no hubo diferencias: el diálogo del sistema (`com.android.permission
 **Hallazgo de la app (teclado).** Con el teclado abierto, que es el estado inicial del formulario (el título toma el foco), el pie fijo recorta el aviso de permiso y su botón "Abrir ajustes": en el dump los bounds quedan vacíos (`[42,1348][1037,1342]`); con el teclado cerrado son `[42,1348][1037,1572]`. El usuario no ve el mensaje del criterio 14 hasta ocultar el teclado. Los casos de permisos ocultan el teclado antes de pulsar. Captura: `e2e/logs/dump/s3.png` (local, no versionada; falta copiarla a `docs/img/eva3/` si se usa como evidencia). Candidato a Depuración 3, aún sin confirmar como caso.
 
 **Entorno.** Pixel_API34 se reinició en frío durante el trabajo para descartar estado de Google Play Services; el comportamiento de `geo fix` no mejoró después.
+
+## 10. Depuración 3: aviso de permiso fuera de vista con el teclado abierto
+
+**a) Síntoma.** Con el teclado abierto, que es el estado inicial del formulario (el título tiene `autoFocus`), el aviso de permiso de ubicación y su botón "Abrir ajustes" no se ven. En Pixel_8 el aviso llega con `bounds` `[1348,1342]` (alto negativo) con teclado y `[1348,1572]` sin teclado. Capturas: `docs/img/eva3/depuracion3-1-teclado-abierto.png`, `depuracion3-2-tras-scroll.png` y `depuracion3-3-teclado-cerrado.png`.
+
+**b) Causa.** En Android el pie fijo (`FormActions`) queda sobre el teclado y el `ScrollView` se achica (en Pixel_8, viewport hasta y=1342 con el pie desde 1384). El contenido nuevo (aviso, error de GPS, bloque de ubicación) cae bajo el borde del `ScrollView` y no hay desplazamiento automático. Nada se pierde: el contenido existe y es alcanzable al desplazar. Roza el criterio 14 de `1_BRIEF.md` (mensaje claro y botón "Abrir ajustes"). El aviso de cámara no se ve afectado: queda más arriba y su caso pasó con el APK anterior. Que el diálogo del sistema devuelva el teclado porque el campo conserva el foco es una **inferencia** de lo observado con el intento A (abajo), no una medición directa.
+
+**c) Prueba de regresión.** `permissions.e2e.ts`: dos casos con el teclado abierto (ubicación y cámara denegadas) que exigen alto de `bounds` positivo y que el aviso termine antes del pie fijo. Con el APK anterior (`main`), Pixel_8: ubicación **falla** (`hasHeight: false`), cámara pasa. Salida: `e2e/logs/rojo-teclado-apk-actual.txt` (local).
+
+**d) Intento A: desplazar al final.** `scrollToEnd` del `ScrollView` al aparecer el aviso. Con solo `onContentSizeChange` no bastó (el diálogo oculta el teclado, el aviso aparece con el viewport grande y al volver el teclado no hay re-scroll); se añadió `onLayout`. Con A pasaron los casos nuevos, pero apareció una **regresión**: tras bajar, el campo del título queda fuera de vista.
+
+| Escenario con A (Pixel_8) | `bounds` del campo tras tocarlo | ¿Visible? |
+|---|---|---|
+| a) ubicación agregada, título | [309,435] | sí |
+| b) ubicación agregada, descripción | [518,781] | sí |
+| c) aviso de permiso, título | **[0,0]** | **no** |
+| d) aviso de permiso, descripción | [341,604] | sí |
+
+Suite completa con A (APK `857eccef`, Pixel_8, 21 pruebas):
+
+| Corrida | Resultado | Duración | Falló |
+|---|---|---|---|
+| 1 | 21/21 | 244 s | nada |
+| 2 | 21/21 | 246 s | nada |
+| 3 | 10/21 | 318 s | 11 pruebas: ANR de la app Ajustes del sistema ("Settings isn't responding") dejó su diálogo sobre la pantalla; el resto cayó en cascada |
+| 4 (repite la 3) | 21/21 | 274 s | nada |
+| 5 | 21/21 | 270 s | nada |
+| 6 | 21/21 | 264 s | nada |
+| 7 | 21/21 | 265 s | nada |
+
+De las 4 primeras: 3 de 4 verdes (1, 2 y 4; la 3 por el ANR). En total 6 de 7. El ANR se atribuye al emulador (Ajustes en API 37), sin relación demostrada con el cambio; no volvió en las corridas 4 a 7 (sin líneas `ANR` en los logcats de las corridas 5 a 7). Evidencia: `docs/evidencia/depuracion3-corrida3-anr-ajustes.txt` (salida completa de la corrida 3) y `docs/img/eva3/depuracion3-corrida3-anr-ajustes.png`.
+
+**e) Solución B (elegida).** `Keyboard.dismiss()` al pulsar "Agregar ubicación", "Tomar foto" y "Elegir de galería", antes de pedir el permiso o abrir la acción (`dismissKeyboardThen` en `TaskFormScreen.tsx`). Quita el foco, por lo que el teclado no vuelve tras el diálogo. Se retiró el código de scroll y el `hideKeyboard` de las specs. Jest: 142 tests (3 nuevos que verifican la llamada; borrar `Keyboard.dismiss()` los hace fallar). Gradle: `BUILD SUCCESSFUL in 14s` (`docs/evidencia/depuracion3-gradle-build.txt`), APK `8640d03d`.
+
+| Escenario con B (Pixel_8) | `bounds` tras tocar el campo | ¿Visible? |
+|---|---|---|
+| a) ubicación agregada, título | [403,529] | sí |
+| b) ubicación agregada, descripción | [612,875] | sí |
+| c) aviso de permiso, título | [403,529] | sí (antes [0,0]) |
+| d) aviso de permiso, descripción | [612,875] | sí |
+| e) teclado abierto, diálogo denegado | el teclado no vuelve; aviso [1348,1572] | sí |
+
+Captura del escenario c: `docs/img/eva3/depuracion3-4-opcionB-titulo-visible.png`.
+
+| Corridas con B (Pixel_8) | Resultado | Duración |
+|---|---|---|
+| Casos con teclado abierto (2) | 2/2 | — |
+| `permissions.e2e.ts`, 3 corridas tras arranque en frío | 8/8, 8/8, 8/8 | 72, 64, 67 s |
+| `location.e2e.ts` | 5/5 | 63 s |
+| Suite completa 1 | 21/21 | 232 s |
+| Suite completa 2 | 21/21 | 236 s |
+| Suite completa 3 | 21/21 | 253 s |
+
+Suite completa con B: 3 de 3 verdes, sin líneas `ANR` en sus logcats. **Incidente previo:** antes de reiniciar el emulador, `permissions.e2e.ts` falló en 5 de 5 corridas (en 4, el caso de cámara y, en cascada, el `beforeEach`; en 1, el primer caso por `fab-add-task` aún no visible; el diálogo de permisos quedó atascado sobre el launcher). Tras un arranque en frío de Pixel_8 pasaron 3 de 3. Se atribuye al estado acumulado del emulador; no se probó con el APK anterior en el emulador degradado, así que no se descarta del todo una influencia de B.
+
+**f) Segundo dispositivo (Pixel4_API30, dato de Camilo).** El defecto también está en Pixel4_API30 (1080x2280, Android 11): tras denegar el permiso, `permission-notice-location` no está en el árbol; el `ScrollView` del formulario mide `[0,237][1080,1280]`, `btn-add-location` `[44,1140][431,1261]`, el pie fijo empieza en y=1324 y `input-title` conserva el foco. Extracto: `docs/evidencia/depuracion3-pixel4-xml.txt`; captura de Camilo: `docs/img/eva3/depuracion3-pixel4-aviso-oculto.jpeg`. **El "después" en Pixel4_API30 queda pendiente de la corrida de Camilo** con el APK nuevo.
+
+**g) Compromiso de B.** Al tocar un campo (título o descripción) con el aviso ya visible, el teclado se reabre y el aviso vuelve a quedar bajo el pliegue hasta que el usuario desplaza. **No se midió** el aviso tras reabrir el teclado; en los escenarios solo se midieron los `bounds` de los campos.
+
+**h) Evidencia adicional.** Capturas de los escenarios con B en `e2e/logs/escenario-B/` (local, no versionada).
