@@ -1,0 +1,59 @@
+=== a rep 1 ===
+ANTES (lineas de dumpsys con el paquete):
+  * Task{a119efd #111 type=standard A=10197:com.anonymous.todoapp U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{d329f54 u0 com.anonymous.todoapp/.MainActivity t111}
+    * Hist  #0: ActivityRecord{d329f54 u0 com.anonymous.todoapp/.MainActivity t111}
+      packageName=com.anonymous.todoapp processName=com.anonymous.todoapp
+      app=ProcessRecord{4d47e43 23220:com.anonymous.todoapp/u0a197}
+      Intent { flg=0x10000000 cmp=com.anonymous.todoapp/.MainActivity }
+      rootOfTask=true task=Task{a119efd #111 type=standard A=10197:com.anonymous.todoapp}
+      taskAffinity=10197:com.anonymous.todoapp
+Failed to write while dumping service activity: Broken pipe
+force-stop retorno +140ms
+  +270ms vivas=21 residuo=1 pid=none
+  +790ms vivas=19 residuo=1 pid=none
+  +980ms vivas=0 residuo=1 pid=none
+  LIBRE +980ms; residuo:       mLastFocusedRootTask=Task{a119efd #111 type=standard A=10197:com.anonymous.todoapp}
+EVENTOS:
+12-13 04:58:35.128   534  2687 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: from pid 23277
+12-13 04:58:35.131   534  2687 I am_kill : [0,23220,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to from pid 23277]
+12-13 04:58:36.060   534  2774 I wm_task_removed: [111,111,0,removeChild, last child = ActivityRecord{d329f54 u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{a119e
+=== a rep 2 ===
+ANTES (lineas de dumpsys con el paquete):
+  * Task{1d4ffcb #112 type=standard A=10197:com.anonymous.todoapp U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{2ea9a u0 com.anonymous.todoapp/.MainActivity t112}
+    * Hist  #0: ActivityRecord{2ea9a u0 com.anonymous.todoapp/.MainActivity t112}
+      packageName=com.anonymous.todoapp processName=com.anonymous.todoapp
+      app=ProcessRecord{a8f1ec1 23378:com.anonymous.todoapp/u0a197}
+      Intent { flg=0x10000000 cmp=com.anonymous.todoapp/.MainActivity }
+      rootOfTask=true task=Task{1d4ffcb #112 type=standard A=10197:com.anonymous.todoapp}
+      taskAffinity=10197:com.anonymous.todoapp
+force-stop retorno +90ms
+  +190ms vivas=23 residuo=1 pid=none
+  +350ms vivas=21 residuo=1 pid=none
+  +740ms vivas=19 residuo=1 pid=none
+  +1000ms vivas=0 residuo=1 pid=none
+  LIBRE +1000ms; residuo:       mLastFocusedRootTask=Task{1d4ffcb #112 type=standard A=10197:com.anonymous.todoapp}
+EVENTOS:
+12-13 04:58:41.390   534  1612 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: from pid 23438
+12-13 04:58:41.395   534  1612 I am_kill : [0,23378,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to from pid 23438]
+12-13 04:58:42.271   534  2685 I wm_task_removed: [112,112,0,removeChild, last child = ActivityRecord{2ea9a u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{1d4ffcb
+=== a rep 3 ===
+ANTES (lineas de dumpsys con el paquete):
+  * Task{55fa45 #113 type=standard A=10197:com.anonymous.todoapp U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{cfdbabc u0 com.anonymous.todoapp/.MainActivity t113}
+    * Hist  #0: ActivityRecord{cfdbabc u0 com.anonymous.todoapp/.MainActivity t113}
+      packageName=com.anonymous.todoapp processName=com.anonymous.todoapp
+      app=ProcessRecord{9573ecb 23561:com.anonymous.todoapp/u0a197}
+      Intent { flg=0x10000000 cmp=com.anonymous.todoapp/.MainActivity }
+      rootOfTask=true task=Task{55fa45 #113 type=standard A=10197:com.anonymous.todoapp}
+      taskAffinity=10197:com.anonymous.todoapp
+force-stop retorno +70ms
+  +180ms vivas=21 residuo=1 pid=none
+  +850ms vivas=19 residuo=1 pid=none
+  +1080ms vivas=0 residuo=1 pid=none
+  LIBRE +1080ms; residuo:       mLastFocusedRootTask=Task{55fa45 #113 type=standard A=10197:com.anonymous.todoapp}
+EVENTOS:
+12-13 04:58:47.622   534  2777 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: from pid 23622
+12-13 04:58:47.624   534  2777 I am_kill : [0,23561,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to from pid 23622]
+12-13 04:58:48.628   534  1872 I wm_task_removed: [113,113,0,removeChild, last child = ActivityRecord{cfdbabc u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{55fa4

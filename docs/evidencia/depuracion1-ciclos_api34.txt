@@ -1,0 +1,5 @@
+Pixel_API34 ciclo 1: rc=0 121s | Destroy-timeout=0 am_kill-remove-task=0 | [app-release.apk Android #0-0] 1 passing (3.8s) [app-release.apk Android #0-1] 7 passing (1m 39.7s)  | 10985 lineas logcat
+Pixel_API34 ciclo 2: rc=0 122s | Destroy-timeout=0 am_kill-remove-task=0 | [app-release.apk Android #0-0] 1 passing (4.1s) [app-release.apk Android #0-1] 7 passing (1m 40s)  | 10789 lineas logcat
+Pixel_API34 ciclo 3: rc=0 124s | Destroy-timeout=0 am_kill-remove-task=0 | [app-release.apk Android #0-0] 1 passing (4.2s) [app-release.apk Android #0-1] 7 passing (1m 42.6s)  | 10917 lineas logcat
+Pixel_API34 ciclo 4: rc=0 125s | Destroy-timeout=0 am_kill-remove-task=0 | [app-release.apk Android #0-0] 1 passing (4.2s) [app-release.apk Android #0-1] 7 passing (1m 43.1s)  | 10901 lineas logcat
+Pixel_API34 ciclo 5: rc=0 119s | Destroy-timeout=0 am_kill-remove-task=0 | [app-release.apk Android #0-0] 1 passing (3.8s) [app-release.apk Android #0-1] 7 passing (1m 39.2s)  | 10815 lineas logcat

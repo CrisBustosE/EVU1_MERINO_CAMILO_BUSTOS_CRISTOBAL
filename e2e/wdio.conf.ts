@@ -1,5 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { driver } from '@wdio/globals';
 import type { Options } from '@wdio/types';
 import { APK, APP_PACKAGE, APPIUM_HOME, DEVICE_NAME, UDID } from './config';
+
+const LOGS_DIR = path.resolve(__dirname, 'logs');
 
 // Lo hereda el servidor Appium que levanta @wdio/appium-service.
 process.env.APPIUM_HOME = APPIUM_HOME;
@@ -25,8 +30,24 @@ export const config: Options.Testrunner & { capabilities: WebdriverIO.Capabiliti
       'appium:udid': UDID,
       'appium:app': APK,
       'appium:appPackage': APP_PACKAGE,
+      // Appium no abre la app al crear la sesión: resetApp() la abre una sola vez. Un primer lanzamiento
+      // seguido de `pm clear` + relanzamiento dejaba una tarea vieja que mataba el proceso nuevo (ver docs/evidencia/).
+      'appium:autoLaunch': false,
       'appium:autoGrantPermissions': false,
       'appium:newCommandTimeout': 240,
     },
   ],
+
+  // Diagnóstico: si una prueba falla, guarda captura y árbol de la pantalla en e2e/logs/.
+  afterTest: async (test, _context, { passed }) => {
+    if (passed) return;
+    try {
+      fs.mkdirSync(LOGS_DIR, { recursive: true });
+      const name = `${new Date().toISOString().replace(/[:.]/g, '-')}_${test.title.replace(/[^\w]+/g, '_')}`;
+      fs.writeFileSync(path.join(LOGS_DIR, `${name}.png`), await driver.takeScreenshot(), 'base64');
+      fs.writeFileSync(path.join(LOGS_DIR, `${name}.xml`), await driver.getPageSource());
+    } catch (error) {
+      console.warn('No se pudo guardar el diagnóstico de la prueba fallida:', error);
+    }
+  },
 };

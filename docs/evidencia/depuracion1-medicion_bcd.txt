@@ -1,0 +1,76 @@
+=== b rep 1 ===
+Success
+EVENTOS tras pm clear (app terminada, sin tarea):
+12-13 04:59:00.885   534   604 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 04:59:00.898   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+=== b rep 2 ===
+Success
+EVENTOS tras pm clear (app terminada, sin tarea):
+12-13 04:59:11.619   534   549 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 04:59:11.637   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+=== b rep 3 ===
+Success
+EVENTOS tras pm clear (app terminada, sin tarea):
+12-13 04:59:21.862   534  2307 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 04:59:21.883   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+=== b rep 4 ===
+Success
+EVENTOS tras pm clear (app terminada, sin tarea):
+12-13 04:59:32.458   534   951 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 04:59:32.467   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+=== b rep 5 ===
+Success
+EVENTOS tras pm clear (app terminada, sin tarea):
+12-13 04:59:42.853   534  2778 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 04:59:42.864   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+=== c rep 1 ===
+Success
+EVENTOS tras pm clear (app viva):
+12-13 04:59:52.230   534   951 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 04:59:52.234   534   951 I am_kill : [0,24723,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to clear data]
+12-13 04:59:52.301   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+12-13 04:59:53.166   534  2775 I wm_task_removed: [119,119,0,removeChild, last child = ActivityRecord{f244f64 u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{dfe75
+12-13 04:59:53.295   534   557 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{dfe75cd #119 type=standard A=10197:com.anonymous.todoapp}
+=== c rep 2 ===
+Success
+EVENTOS tras pm clear (app viva):
+12-13 05:00:01.839   534  2711 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 05:00:01.842   534  2711 I am_kill : [0,24827,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to clear data]
+12-13 05:00:01.927   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+12-13 05:00:02.696   534   604 I wm_task_removed: [120,120,0,removeChild, last child = ActivityRecord{2ea89e8 u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{55198
+12-13 05:00:02.902   534   557 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{5519801 #120 type=standard A=10197:com.anonymous.todoapp}
+=== c rep 3 ===
+Success
+EVENTOS tras pm clear (app viva):
+12-13 05:00:11.701   534  2711 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 05:00:11.703   534  2711 I am_kill : [0,24954,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to clear data]
+12-13 05:00:11.801   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+12-13 05:00:12.566   534   832 I wm_task_removed: [121,121,0,removeChild, last child = ActivityRecord{701e763 u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{9e1df
+12-13 05:00:12.753   534   557 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{9e1df60 #121 type=standard A=10197:com.anonymous.todoapp}
+=== d rep 1 ===
+Success
+EVENTOS tras force-stop + pm clear inmediato:
+12-13 05:00:21.237   534  1538 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: from pid 25118
+12-13 05:00:21.240   534  1538 I am_kill : [0,25066,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to from pid 25118]
+12-13 05:00:21.375   534  2303 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 05:00:21.391   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+12-13 05:00:22.134   534   953 I wm_task_removed: [122,122,0,removeChild, last child = ActivityRecord{e1fbc51 u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{68a0c
+12-13 05:00:22.382   534   557 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{68a0cb6 #122 type=standard A=10197:com.anonymous.todoapp}
+=== d rep 2 ===
+Success
+EVENTOS tras force-stop + pm clear inmediato:
+12-13 05:00:31.157   534   953 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: from pid 25221
+12-13 05:00:31.159   534   953 I am_kill : [0,25163,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to from pid 25221]
+12-13 05:00:31.359   534   952 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 05:00:31.412   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+12-13 05:00:31.856   534  2774 I wm_task_removed: [123,123,0,removeChild, last child = ActivityRecord{c392e9a u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{5a7f3
+12-13 05:00:32.410   534   557 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{5a7f3cb #123 type=standard A=10197:com.anonymous.todoapp}
+=== d rep 3 ===
+Success
+EVENTOS tras force-stop + pm clear inmediato:
+12-13 05:00:40.962   534   550 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: from pid 25322
+12-13 05:00:40.964   534   550 I am_kill : [0,25266,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to from pid 25322]
+12-13 05:00:41.214   534  2657 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=0: clear data
+12-13 05:00:41.275   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10197 user=-1: clearApplicationUserData
+12-13 05:00:41.860   534  2657 I wm_task_removed: [124,124,0,removeChild, last child = ActivityRecord{d73fba2 u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{259b0
+12-13 05:00:42.252   534   557 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{259b033 #124 type=standard A=10197:com.anonymous.todoapp}
