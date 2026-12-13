@@ -509,7 +509,7 @@ Fuera de alcance: backend, sincronización y cifrado, por indicación del profes
 | Pixel_8 (AVD) | Android 17 / API 37, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8; specs de permisos y ubicación por separado |
 | Pixel_API34 (AVD) | Android 14 / API 34, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8 y suite de 19 |
 | Pixel4_API30 (AVD) | Android 11 / API 30, x86_64, Google APIs | 1080x2280, 440 dpi | Camilo (i3-10110U, 12 GB, WHPX; renderizado por software) | Suite de 8 |
-| iPhone 14 (físico) | iOS 27.2.1 | — | Camilo | Pruebas manuales (Unidad 2) |
+| iPhone 14 (físico) | iOS 27.2.1 | — | Camilo | Pruebas manuales en Expo Go (Unidad 3): 9/9 (crear, título vacío, editar, foto, ubicación, abrir en Apple Maps, ordenar, persistencia al cerrar y reabrir, y eliminar con modal) |
 
 Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 2).
 
@@ -539,6 +539,10 @@ Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`doc
 | App en Pixel_API34 | Suite en Pixel4_API30 |
 |:---:|:---:|
 | <img src="docs/img/eva3/pixel-api34-app.png" width="180"> | <img src="docs/img/eva3/pixel4-api30-e2e.png" width="420"> |
+
+| iOS: lista | iOS: validación | iOS: eliminar |
+|:---:|:---:|:---:|
+| <img src="docs/img/eva3/ios-lista.jpeg" width="180"> | <img src="docs/img/eva3/ios-validacion.jpeg" width="180"> | <img src="docs/img/eva3/ios-eliminar.jpeg" width="180"> |
 
 ### Depuración
 
