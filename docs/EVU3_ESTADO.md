@@ -18,7 +18,7 @@ Todos abiertos, sin mergear. Al mergear cada uno hay que cambiar la base del sig
 Rama actual: `test/e2e-stability` (desde `test/e2e-tasks`). Contiene:
 - `e2e/wdio.conf.ts`: hook `afterTest` (guarda screenshot y page source en `e2e/logs/` si una prueba falla) y `'appium:autoLaunch': false`.
 - `e2e/helpers/app.ts`: `resetApp()` con espera de la tarea (Depuración 1, sección 4).
-- `docs/img/eva3/` (`pixel-api34-app.png`, `depuracion1-splash-bloqueado.png`), `docs/evidencia/` y este archivo.
+- `docs/img/eva3/` (`pixel-api34-app.png`, `depuracion1-splash-bloqueado.png`, `pixel4-api30-e2e.png`), `docs/evidencia/` y este archivo.
 - El trabajo en `e2e/` (Appium, APK release) está autorizado por el usuario y cubierto por la excepción EVA 3 del PR #11, que se mergea primero.
 
 ## 2. Entorno
@@ -27,7 +27,9 @@ Rama actual: `test/e2e-stability` (desde `test/e2e-tasks`). Contiene:
 |---|---|---|
 | Pixel_8 | Android 17 / API 37 | 1080x2400, 420 dpi, x86_64 (verificado con `adb shell getprop`/`wm`) |
 | Pixel_API34 | Android 14 / API 34 | 1080x2400, 420 dpi, x86_64 (verificado con `adb shell getprop`/`wm`) |
+| Pixel4_API30 | Android 11 / API 30 | 1080x2280, 440 dpi, x86_64, imagen Google APIs; 2048 MB de RAM, 2 núcleos (verificado por Camilo con `getprop`/`wm`; dato del usuario) |
 
+- Pixel4_API30 corre en el equipo de Camilo (dato del usuario): Intel Core i3-10110U, 12 GB de RAM, Windows 11, aceleración WHPX. El emulador dibuja por software (el driver Vulkan de la GPU integrada no es compatible). APK release compilado por Cristóbal e instalado con `adb install`, sin compilar en ese equipo.
 - Levantar el emulador: `emulator -list-avds` y `emulator -avd <nombre>` (comandos del plan EVU3; no los ejecuté yo). Con `adb devices` se lee el udid.
 - Variables: `E2E_APK` (ruta del APK), `E2E_UDID` (por defecto `emulator-5554`), `E2E_DEVICE_NAME` (por defecto `Pixel_8`, solo etiqueta).
 - APK release: `android/app/build/outputs/apk/release/app-release.apk`. Se compila con Gradle, un build a la vez.
@@ -45,8 +47,11 @@ Rama actual: `test/e2e-stability` (desde `test/e2e-tasks`). Contiene:
 | Pixel_API34 | 3 seguidas | 3/3 verdes | 1:38, 1:44, 1:40 |
 | Pixel_API34 | desinstalar + suite, ciclos 1 y 2 | verdes | 1:47, 1:42 |
 | Pixel_API34 | primera corrida en frío, ciclo 3, ciclo 1 con `autoLaunch:false` | 1 fallo cada una (`fab-add-task`) | 2:19, 2:22, 2:14 |
+| Pixel4_API30 | 3 (16:29, 17:07 y 17:11 UTC) | 3/3 verdes (8/8 en cada una) | 5:02, 4:13, 4:12 |
 
 Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el fallo de `fab-add-task` (3 de 8). Desglose: primera corrida en frío (falló), 3 seguidas (verdes), ciclos 1 y 2 de desinstalar + suite (verdes), ciclo 3 (falló), ciclo 1 con `autoLaunch:false` (falló). En Pixel_8, 6 corridas sin este fallo (3 tras corregir esperas, 3 antes; el único fallo de esas 3 fue otro: ordenar, por no esperar la lista).
+
+Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3 / 9,4 / 9,8 s; tareas 4m 0,5 s / 3m 41,6 s / 3m 35,8 s. Entre la corrida 1 y la 2 se actualizó `main` con `git pull` (sin cambios en `e2e/`). Captura de la corrida 1: `docs/img/eva3/pixel4-api30-e2e.png`. El total es el tiempo completo que informa WebdriverIO (incluye levantar Appium y crear la sesión de cada archivo de pruebas), por eso no coincide con la suma de smoke y tareas. El tiempo es mayor que en Pixel_8 y Pixel_API34 por el equipo anfitrión y el renderizado por software, no por la app.
 
 ## 4. Depuración 1: `fab-add-task` no aparece (splash bloqueado)
 
