@@ -29,6 +29,7 @@ export default function PhotoPicker({
       <View style={styles.btnRow}>
         <TouchableOpacity
           style={[styles.btn, busy && styles.btnDisabled]}
+          testID="btn-take-photo"
           onPress={onTakePhoto}
           disabled={busy}
           accessibilityRole="button"
@@ -39,6 +40,7 @@ export default function PhotoPicker({
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.btn, busy && styles.btnDisabled]}
+          testID="btn-pick-gallery"
           onPress={onPickFromGallery}
           disabled={busy}
           accessibilityRole="button"
@@ -52,6 +54,7 @@ export default function PhotoPicker({
       {hasError && (
         <Text
           style={styles.errorText}
+          testID="error-photo"
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
         >
@@ -60,9 +63,14 @@ export default function PhotoPicker({
       )}
       {photoUri && (
         <View style={styles.photoRow}>
-          <PhotoThumbnail uri={photoUri} accessibilityLabel={STRINGS.photoThumbnailLabel} />
+          <PhotoThumbnail
+            uri={photoUri}
+            accessibilityLabel={STRINGS.photoThumbnailLabel}
+            testID="photo-preview"
+          />
           <TouchableOpacity
             style={[styles.btn, busy && styles.btnDisabled]}
+            testID="btn-remove-photo"
             onPress={onRemovePhoto}
             disabled={busy}
             accessibilityRole="button"
@@ -72,7 +80,11 @@ export default function PhotoPicker({
           </TouchableOpacity>
         </View>
       )}
-      <PermissionNotice status={permissionStatus} message={STRINGS.cameraPermissionDenied} />
+      <PermissionNotice
+        status={permissionStatus}
+        message={STRINGS.cameraPermissionDenied}
+        testID="permission-notice-camera"
+      />
     </View>
   );
 }

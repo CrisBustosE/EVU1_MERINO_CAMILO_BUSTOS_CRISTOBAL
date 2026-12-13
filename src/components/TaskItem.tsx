@@ -53,15 +53,20 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
 
   return (
     <>
-      <View style={styles.container}>
+      <View style={styles.container} testID={`task-item-${task.id}`}>
         {/* Miniatura de foto adjunta (Unidad 2) */}
         {task.photoUri && (
-          <PhotoThumbnail uri={task.photoUri} accessibilityLabel={STRINGS.photoThumbnailLabel} />
+          <PhotoThumbnail
+            uri={task.photoUri}
+            accessibilityLabel={STRINGS.photoThumbnailLabel}
+            testID={`task-photo-${task.id}`}
+          />
         )}
         <View style={styles.contentContainer}>
           {/* Textos visibles con truncado condicional */}
           <Text
             style={styles.title}
+            testID={`task-title-${task.id}`}
             numberOfLines={expanded ? undefined : 2}
             ellipsizeMode="tail"
           >
@@ -70,6 +75,7 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
           {task.description ? (
             <Text
               style={styles.description}
+              testID={`task-description-${task.id}`}
               numberOfLines={expanded ? undefined : 3}
               ellipsizeMode="tail"
             >
@@ -100,6 +106,7 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
           {showExpandButton && (
             <TouchableOpacity
               onPress={toggleExpand}
+              testID={`task-expand-${task.id}`}
               style={styles.expandToggle}
               accessibilityRole="button"
               accessibilityState={{ expanded }}
@@ -111,7 +118,14 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
             </TouchableOpacity>
           )}
 
-          {task.location && <LocationField location={task.location} address={task.address} readOnly />}
+          {task.location && (
+            <LocationField
+              location={task.location}
+              address={task.address}
+              readOnly
+              testID={`task-location-${task.id}`}
+            />
+          )}
         </View>
 
         <View style={styles.actions}>
@@ -119,6 +133,7 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
             style={[styles.btn, styles.editBtn]}
             onPress={() => onEdit(task)}
             accessibilityRole="button"
+            testID={`task-edit-${task.id}`}
             accessibilityLabel={`${STRINGS.edit} ${task.title}`}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
@@ -128,6 +143,7 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
             style={[styles.btn, styles.deleteBtn]}
             onPress={() => setConfirmVisible(true)}
             accessibilityRole="button"
+            testID={`task-delete-${task.id}`}
             accessibilityLabel={`${STRINGS.delete} ${task.title}`}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
@@ -161,6 +177,7 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
                 style={[styles.btn, styles.cancelDialogBtn]}
                 onPress={() => setConfirmVisible(false)}
                 accessibilityRole="button"
+                testID="delete-cancel"
               >
                 <Text style={styles.cancelDialogText}>{STRINGS.cancel}</Text>
               </TouchableOpacity>
@@ -172,6 +189,7 @@ export default function TaskItem({ task, onEdit, onDelete }: TaskItemProps) {
                   onDelete(task.id);
                 }}
                 accessibilityRole="button"
+                testID="delete-confirm"
               >
                 <Text style={styles.btnText}>{STRINGS.deleteConfirm}</Text>
               </TouchableOpacity>

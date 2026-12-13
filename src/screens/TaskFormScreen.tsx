@@ -85,10 +85,11 @@ export default function TaskFormScreen({ route, navigation, onSave }: TaskFormSc
       >
         <View style={styles.labelRow}>
           <Text style={styles.label}>{STRINGS.titleLabel}</Text>
-          <Text style={styles.counter}>{title.length}/{LIMITS.titleMaxLength}</Text>
+          <Text style={styles.counter} testID="counter-title">{title.length}/{LIMITS.titleMaxLength}</Text>
         </View>
         <TextInput
           style={[styles.input, titleError && styles.inputError]}
+          testID="input-title"
           placeholder={STRINGS.titlePlaceholder}
           placeholderTextColor={COLORS.textMuted}
           value={title}
@@ -100,17 +101,23 @@ export default function TaskFormScreen({ route, navigation, onSave }: TaskFormSc
           accessibilityLabel={STRINGS.titleLabel}
         />
         {titleError && (
-          <Text style={styles.errorText} accessibilityLiveRegion="polite" accessibilityRole="alert">
+          <Text
+            style={styles.errorText}
+            accessibilityLiveRegion="polite"
+            accessibilityRole="alert"
+            testID="error-title-required"
+          >
             {STRINGS.titleRequired}
           </Text>
         )}
         <View style={styles.labelRow}>
           <Text style={styles.label}>{STRINGS.descLabel}</Text>
-          <Text style={styles.counter}>{description.length}/{LIMITS.descMaxLength}</Text>
+          <Text style={styles.counter} testID="counter-description">{description.length}/{LIMITS.descMaxLength}</Text>
         </View>
         <TextInput
           ref={descriptionRef}
           style={[styles.input, styles.multiline]}
+          testID="input-description"
           placeholder={STRINGS.descPlaceholder}
           placeholderTextColor={COLORS.textMuted}
           value={description}
@@ -141,6 +148,7 @@ export default function TaskFormScreen({ route, navigation, onSave }: TaskFormSc
             readOnly={existing !== undefined}
             onAdd={place.capture}
             onRemove={place.remove}
+            testID="location-text"
           />
           {/* En Android, FormActions se renderiza fuera del ScrollView (pie fijo, ver más abajo). */}
           {!isAndroid && (

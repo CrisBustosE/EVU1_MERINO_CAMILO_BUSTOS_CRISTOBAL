@@ -15,6 +15,7 @@ interface LocationFieldProps {
   readOnly?: boolean;
   onAdd?: () => void;
   onRemove?: () => void;
+  testID?: string;
 }
 
 export default function LocationField({
@@ -26,6 +27,7 @@ export default function LocationField({
   readOnly = false,
   onAdd,
   onRemove,
+  testID,
 }: LocationFieldProps) {
   if (readOnly && !location) return null;
 
@@ -43,6 +45,7 @@ export default function LocationField({
         <>
           <TouchableOpacity
             style={[styles.btn, busy && styles.btnDisabled]}
+            testID="btn-add-location"
             onPress={onAdd}
             disabled={busy}
             accessibilityRole="button"
@@ -55,13 +58,22 @@ export default function LocationField({
         </>
       )}
       {error && (
-        <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <Text
+          style={styles.errorText}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          testID="error-location"
+        >
           {STRINGS[error]}
         </Text>
       )}
       {location && (
         <View style={styles.locationBox}>
-          <Text style={styles.place} accessibilityLabel={`${STRINGS.locationLabel}: ${place}`}>
+          <Text
+            style={styles.place}
+            accessibilityLabel={`${STRINGS.locationLabel}: ${place}`}
+            testID={testID}
+          >
             {place}
             {accuracy && <Text style={styles.accuracy}>{`  ${accuracy}`}</Text>}
           </Text>
@@ -70,6 +82,7 @@ export default function LocationField({
               style={styles.btn}
               onPress={() => openInMaps(location)}
               accessibilityRole="button"
+              testID="btn-open-maps"
               accessibilityLabel={STRINGS.openInMaps}
             >
               <Text style={styles.btnText}>{STRINGS.openInMaps}</Text>
@@ -79,6 +92,7 @@ export default function LocationField({
                 style={styles.btn}
                 onPress={onRemove}
                 accessibilityRole="button"
+                testID="btn-remove-location"
                 accessibilityLabel={STRINGS.removeLocation}
               >
                 <Text style={styles.btnText}>{STRINGS.removeLocation}</Text>
@@ -88,7 +102,11 @@ export default function LocationField({
         </View>
       )}
       {!readOnly && (
-        <PermissionNotice status={permissionStatus} message={STRINGS.locationPermissionDenied} />
+        <PermissionNotice
+          status={permissionStatus}
+          message={STRINGS.locationPermissionDenied}
+          testID="permission-notice-location"
+        />
       )}
     </View>
   );
