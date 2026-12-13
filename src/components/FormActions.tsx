@@ -13,6 +13,7 @@ export default function FormActions({ onCancel, onSave }: FormActionsProps) {
       <TouchableOpacity
         style={[styles.btn, styles.cancelBtn]}
         onPress={onCancel}
+        testID="btn-cancel"
         accessibilityRole="button"
       >
         <Text style={styles.cancelText}>{STRINGS.cancel}</Text>
@@ -20,6 +21,7 @@ export default function FormActions({ onCancel, onSave }: FormActionsProps) {
       <TouchableOpacity
         style={[styles.btn, styles.saveBtn]}
         onPress={onSave}
+        testID="btn-save"
         accessibilityRole="button"
       >
         <Text style={styles.saveText}>{STRINGS.save}</Text>

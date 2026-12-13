@@ -36,6 +36,7 @@ export default function TaskListScreen({ navigation, tasks, onDelete }: TaskList
             style={styles.headerBtn}
             accessibilityRole="button"
             accessibilityLabel={STRINGS.sortMenuTitle}
+            testID="btn-sort"
           >
             <Text style={styles.headerBtnText}>{STRINGS.sort}</Text>
           </TouchableOpacity>
@@ -46,6 +47,7 @@ export default function TaskListScreen({ navigation, tasks, onDelete }: TaskList
   return (
     <View style={styles.container}>
       <FlatList
+        testID="task-list"
         data={sortedTasks}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
@@ -56,7 +58,7 @@ export default function TaskListScreen({ navigation, tasks, onDelete }: TaskList
           />
         )}
         ListEmptyComponent={
-          <Text style={styles.empty}>{STRINGS.emptyList}</Text>
+          <Text style={styles.empty} testID="empty-list">{STRINGS.emptyList}</Text>
         }
         contentContainerStyle={[
           styles.list,
@@ -67,6 +69,7 @@ export default function TaskListScreen({ navigation, tasks, onDelete }: TaskList
         style={[styles.fab, { bottom: SPACING.lg + insets.bottom }]}
         onPress={() => navigation.navigate('TaskForm', {})}
         accessibilityRole="button"
+        testID="fab-add-task"
         accessibilityLabel={STRINGS.addTask}
       >
         <Text style={styles.fabText}>+</Text>

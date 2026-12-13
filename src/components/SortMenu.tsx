@@ -27,6 +27,7 @@ export default function SortMenu({ visible, selected, onSelect, onClose }: SortM
             return (
               <TouchableOpacity
                 key={value}
+                testID={`sort-option-${value}`}
                 style={[styles.option, isSelected && styles.optionSelected]}
                 onPress={() => {
                   onSelect(value);

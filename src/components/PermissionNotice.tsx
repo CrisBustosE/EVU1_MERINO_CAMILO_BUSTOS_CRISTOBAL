@@ -7,18 +7,20 @@ import { isPermissionRejected, openAppSettings } from '../services/permissions';
 interface PermissionNoticeProps {
   status: PermissionStatus;
   message: string;
+  testID?: string;
 }
 
-export default function PermissionNotice({ status, message }: PermissionNoticeProps) {
+export default function PermissionNotice({ status, message, testID }: PermissionNoticeProps) {
   if (!isPermissionRejected(status)) return null;
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID={testID}>
       <Text style={styles.message}>{message}</Text>
       <TouchableOpacity
         style={styles.button}
         onPress={openAppSettings}
         accessibilityRole="button"
+        testID={testID ? `${testID}-settings` : undefined}
         accessibilityLabel={STRINGS.openSettings}
       >
         <Text style={styles.buttonText}>{STRINGS.openSettings}</Text>

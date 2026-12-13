@@ -8,9 +8,10 @@ const THUMBNAIL_SIZE = 56;
 interface PhotoThumbnailProps {
   uri: string;
   accessibilityLabel: string;
+  testID?: string;
 }
 
-export default function PhotoThumbnail({ uri, accessibilityLabel }: PhotoThumbnailProps) {
+export default function PhotoThumbnail({ uri, accessibilityLabel, testID }: PhotoThumbnailProps) {
   const [failed, setFailed] = useState(() => !photoExists(uri));
 
   // Recalcula al cambiar la uri: el estado inicial solo se evalúa en el primer render.
@@ -19,7 +20,7 @@ export default function PhotoThumbnail({ uri, accessibilityLabel }: PhotoThumbna
   }, [uri]);
 
   if (failed) {
-    return <View style={styles.placeholder} accessibilityLabel={accessibilityLabel} />;
+    return <View style={styles.placeholder} accessibilityLabel={accessibilityLabel} testID={testID} />;
   }
 
   return (
@@ -27,6 +28,7 @@ export default function PhotoThumbnail({ uri, accessibilityLabel }: PhotoThumbna
       source={{ uri }}
       style={styles.thumbnail}
       accessibilityLabel={accessibilityLabel}
+      testID={testID}
       onError={() => setFailed(true)}
     />
   );
