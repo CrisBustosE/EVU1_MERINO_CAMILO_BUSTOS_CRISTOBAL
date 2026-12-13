@@ -2,6 +2,7 @@ import { browser, driver, expect } from '@wdio/globals';
 import { resetApp } from '../helpers/app';
 import {
   DIALOG_DENY,
+  boundsOf,
   blockLocation,
   blockPermissions,
   foregroundPackage,
@@ -22,6 +23,20 @@ async function saveWithoutAttachment(title: string): Promise<void> {
   await byText(title).waitForDisplayed();
 }
 
+/** El elemento tiene alto positivo y termina antes de que empiece el pie fijo (Cancelar/Guardar). Espera a que acabe el scroll. */
+async function expectAboveFooter(testId: string): Promise<void> {
+  const measure = async () => {
+    const element = await boundsOf(testId);
+    const footer = await boundsOf('btn-save');
+    return { id: testId, hasHeight: element.bottom - element.top > 0, aboveFooter: element.bottom <= footer.top };
+  };
+  let last = await measure();
+  await driver
+    .waitUntil(async () => (last = await measure()).hasHeight && last.aboveFooter, { timeout: 5000, interval: 250 })
+    .catch(() => undefined);
+  expect(last).toEqual({ id: testId, hasHeight: true, aboveFooter: true });
+}
+
 describe('Permisos', () => {
   beforeEach(async () => {
     await resetApp();
@@ -39,7 +54,7 @@ describe('Permisos', () => {
   });
 
   it('ubicación denegada en el diálogo: aviso con "Abrir ajustes" y se puede guardar sin ubicación', async () => {
-    await openForm({ hideKeyboard: true });
+    await openForm();
     await byTestId('btn-add-location').click();
     await byTestId(DIALOG_DENY).click();
 
@@ -53,9 +68,29 @@ describe('Permisos', () => {
     await expect(byTestId(`task-location-${id}`)).not.toExist();
   });
 
+  // Estado inicial del formulario: el título tiene autoFocus y el teclado está abierto. Al pulsar el botón se cierra solo
+  // (Keyboard.dismiss), así que el aviso debe quedar a la vista por encima del pie fijo (Depuración 3).
+  it('ubicación denegada con el teclado abierto: el aviso queda visible, por encima del pie fijo', async () => {
+    await openForm();
+    await byTestId('btn-add-location').click();
+    await byTestId(DIALOG_DENY).click();
+
+    await expectAboveFooter('permission-notice-location');
+    await expectAboveFooter('permission-notice-location-settings');
+  });
+
+  it('cámara denegada con el teclado abierto: el aviso queda visible, por encima del pie fijo', async () => {
+    await openForm();
+    await byTestId('btn-take-photo').click();
+    await byTestId(DIALOG_DENY).click();
+
+    await expectAboveFooter('permission-notice-camera');
+    await expectAboveFooter('permission-notice-camera-settings');
+  });
+
   it('ubicación bloqueada: el aviso aparece al instante, sin diálogo del sistema', async () => {
     blockLocation();
-    await openForm({ hideKeyboard: true });
+    await openForm();
     await byTestId('btn-add-location').click();
 
     await expect(byTestId('permission-notice-location')).toBeDisplayed();
@@ -65,7 +100,7 @@ describe('Permisos', () => {
 
   it('"Abrir ajustes" lleva a los ajustes del sistema y se puede volver a la app', async () => {
     blockLocation();
-    await openForm({ hideKeyboard: true });
+    await openForm();
     await byTestId('btn-add-location').click();
     await byTestId('permission-notice-location-settings').click();
 
@@ -79,7 +114,7 @@ describe('Permisos', () => {
   });
 
   it('cámara denegada en el diálogo: aviso, la galería sigue disponible y se puede guardar sin foto', async () => {
-    await openForm({ hideKeyboard: true });
+    await openForm();
     await byTestId('btn-take-photo').click();
     await byTestId(DIALOG_DENY).click();
 
@@ -93,7 +128,7 @@ describe('Permisos', () => {
 
   it('cámara bloqueada: el aviso aparece al instante, sin diálogo del sistema', async () => {
     blockPermissions('android.permission.CAMERA');
-    await openForm({ hideKeyboard: true });
+    await openForm();
     await byTestId('btn-take-photo').click();
 
     await expect(byTestId('permission-notice-camera')).toBeDisplayed();
