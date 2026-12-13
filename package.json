@@ -31,6 +31,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "jest",
+    "e2e": "npm --prefix e2e test",
     "android:build": "expo run:android"
   },
   "jest": {

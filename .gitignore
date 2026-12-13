@@ -42,3 +42,7 @@ yarn-error.*
 
 # test coverage
 coverage/
+
+# e2e (Appium/WebdriverIO)
+e2e/logs/
+e2e/.appium/
