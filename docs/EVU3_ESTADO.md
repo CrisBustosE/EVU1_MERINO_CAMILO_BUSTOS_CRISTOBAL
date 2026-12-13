@@ -45,6 +45,8 @@ Rama actual: `test/e2e-stability` (desde `test/e2e-tasks`). Contiene:
 | Pixel_API34 | desinstalar + suite, ciclos 1 y 2 | verdes | 1:47, 1:42 |
 | Pixel_API34 | primera corrida en frío, ciclo 3, ciclo 1 con `autoLaunch:false` | 1 fallo cada una (`fab-add-task`) | 2:19, 2:22, 2:14 |
 
+Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el fallo de `fab-add-task` (3 de 8). Desglose: primera corrida en frío (falló), 3 seguidas (verdes), ciclos 1 y 2 de desinstalar + suite (verdes), ciclo 3 (falló), ciclo 1 con `autoLaunch:false` (falló). En Pixel_8, 6 corridas sin este fallo (3 tras corregir esperas, 3 antes; el único fallo de esas 3 fue otro: ordenar, por no esperar la lista).
+
 ## 4. Depuración 1: `fab-add-task` no aparece (splash bloqueado)
 
 **a) Síntoma.** `fab-add-task` no se encuentra de forma intermitente: 1 de 4 corridas en API 34 en frío; luego en el ciclo 3 de desinstalar + suite y en el ciclo 1 con `autoLaunch:false`. Las pruebas fallidas fueron distintas: la 1, la 1 y la 7. Error: `Can't call click on element ... resourceId("fab-add-task") because element wasn't found`.
@@ -67,7 +69,7 @@ Rama actual: `test/e2e-stability` (desde `test/e2e-tasks`). Contiene:
 - Control negativo: `pm clear` con la app terminada y sin tarea, 5 de 5 sin "Destroy timeout of remove-task".
 - Controles positivos: `pm clear` con la app viva, 3 de 3 con el temporizador a +1,06 s; force-stop + `pm clear` inmediato, 3 de 3 con el temporizador. Esperar a que desaparezca la tarea es necesario y suficiente en estas mediciones.
 - Criterio de aceptación (`depuracion1-ciclos_api34.txt`, `depuracion1-ciclos_pixel8.txt`): `adb uninstall` + suite con logcat completo por ciclo. Pixel_API34: 5 ciclos, 8/8 pruebas verdes (119 a 125 s). Pixel_8: 3 ciclos, 8/8 verdes (111 a 124 s). En los 8 logcats: 0 "Destroy timeout of remove-task", 0 `am_kill ... remove task`, 0 `failed to attach`.
-- Resultado: antes, 3 fallos en 12 intentos (API 34); después, 0 fallos en 8 ciclos. **Muestra pequeña**: sirve para el criterio, no descarta una tasa baja. Pixel_8 corrió con Pixel_API34 encendido pero inactivo.
+- Resultado: antes, en Pixel_API34, 3 fallos de `fab-add-task` en 8 corridas completas (desglose en la sección 3); después, 0 fallos en 8 ciclos (5 en Pixel_API34 y 3 en Pixel_8). **Muestra pequeña**: sirve para el criterio, no descarta una tasa baja. Pixel_8 corrió con Pixel_API34 encendido pero inactivo.
 - `restartApp()` no se modificó (relanza tras el force-stop sin esperar la tarea); el evento no apareció en los 8 logcats.
 
 **g) Evidencia.**
