@@ -1,0 +1,3 @@
+Pixel_8 ciclo 1: rc=0 124s | Destroy-timeout=0 am_kill-remove-task=0 | [app-release.apk Android #0-0] 1 passing (4.6s) [app-release.apk Android #0-1] 7 passing (1m 31.7s)  | 19689 lineas logcat
+Pixel_8 ciclo 2: rc=0 112s | Destroy-timeout=0 am_kill-remove-task=0 | [app-release.apk Android #0-0] 1 passing (2.6s) [app-release.apk Android #0-1] 7 passing (1m 32.1s)  | 22825 lineas logcat
+Pixel_8 ciclo 3: rc=0 111s | Destroy-timeout=0 am_kill-remove-task=0 | [app-release.apk Android #0-0] 1 passing (3.6s) [app-release.apk Android #0-1] 7 passing (1m 30.9s)  | 18559 lineas logcat

@@ -1,0 +1,95 @@
+# EVU3: estado del trabajo
+
+Corte: 2026-12-13. Los datos salen de salidas reales de esta sesión; lo que es inferencia o dato del usuario lo dice.
+
+## 1. Ramas y PRs
+
+| PR | Rama | Base | Contenido |
+|---|---|---|---|
+| #11 | `docs/evu3-scope` | `main` | `docs/EVU3_PLAN.md`, `docs/EVU3_SETUP_WINDOWS.md`, excepción EVA 3 en `AGENTS.md` |
+| #12 | `chore/android-native-config` | `main` | `android.package`, permisos de ubicación, script `android:build` |
+| #13 | `chore/e2e-testids` | `main` | `testID` en la UI, 8 tests Jest nuevos (139 en total), `coverage/` ignorado |
+| #14 | `test/e2e-setup` | #13 | Paquete `e2e/` (Appium + WebdriverIO + Mocha), smoke |
+| #15 | `test/e2e-tasks` | #14 | `e2e/specs/tasks.e2e.ts` (7 casos) y `e2e/helpers/tasks.ts` |
+
+Todos abiertos, sin mergear. Al mergear cada uno hay que cambiar la base del siguiente o hacer rebase.
+
+Rama actual: `test/e2e-stability` (desde `test/e2e-tasks`). Contiene:
+- `e2e/wdio.conf.ts`: hook `afterTest` (guarda screenshot y page source en `e2e/logs/` si una prueba falla) y `'appium:autoLaunch': false`.
+- `e2e/helpers/app.ts`: `resetApp()` con espera de la tarea (Depuración 1, sección 4).
+- `docs/img/eva3/` (`pixel-api34-app.png`, `depuracion1-splash-bloqueado.png`), `docs/evidencia/` y este archivo.
+- El trabajo en `e2e/` (Appium, APK release) está autorizado por el usuario y cubierto por la excepción EVA 3 del PR #11, que se mergea primero.
+
+## 2. Entorno
+
+| AVD | Sistema | Datos |
+|---|---|---|
+| Pixel_8 | Android 17 / API 37 | 1080x2400, 420 dpi, x86_64 (verificado con `adb shell getprop`/`wm`) |
+| Pixel_API34 | Android 14 / API 34 | 1080x2400, 420 dpi, x86_64 (verificado con `adb shell getprop`/`wm`) |
+
+- Levantar el emulador: `emulator -list-avds` y `emulator -avd <nombre>` (comandos del plan EVU3; no los ejecuté yo). Con `adb devices` se lee el udid.
+- Variables: `E2E_APK` (ruta del APK), `E2E_UDID` (por defecto `emulator-5554`), `E2E_DEVICE_NAME` (por defecto `Pixel_8`, solo etiqueta).
+- APK release: `android/app/build/outputs/apk/release/app-release.apk`. Se compila con Gradle, un build a la vez.
+- Versiones por el Node instalado (v24.14.1): appium 3.9.1, driver uiautomator2 8.7.3, webdriverio y `@wdio/*` 9.32.0.
+- Desde cero: `npm --prefix e2e install`, `npm --prefix e2e run driver:install`, emulador encendido con el APK compilado, `npm run e2e`.
+
+## 3. Suite
+
+8 pruebas: smoke 1 + tasks 7 (crear, título vacío, editar, eliminar, persistencia, ordenar, ver más/menos).
+
+| Dispositivo | Corridas | Resultado | Tiempo |
+|---|---|---|---|
+| Pixel_8 | 3 seguidas tras corregir esperas del helper | 3/3 verdes | 1:54, 1:56, 1:57 |
+| Pixel_8 | antes de la corrección | 1 fallo en 3 (ordenar, lista vacía por no esperar) | ~1:45 |
+| Pixel_API34 | 3 seguidas | 3/3 verdes | 1:38, 1:44, 1:40 |
+| Pixel_API34 | desinstalar + suite, ciclos 1 y 2 | verdes | 1:47, 1:42 |
+| Pixel_API34 | primera corrida en frío, ciclo 3, ciclo 1 con `autoLaunch:false` | 1 fallo cada una (`fab-add-task`) | 2:19, 2:22, 2:14 |
+
+## 4. Depuración 1: `fab-add-task` no aparece (splash bloqueado)
+
+**a) Síntoma.** `fab-add-task` no se encuentra de forma intermitente: 1 de 4 corridas en API 34 en frío; luego en el ciclo 3 de desinstalar + suite y en el ciclo 1 con `autoLaunch:false`. Las pruebas fallidas fueron distintas: la 1, la 1 y la 7. Error: `Can't call click on element ... resourceId("fab-add-task") because element wasn't found`.
+
+**b) Hipótesis descartadas.**
+- Arranque lento: `am start -W` en 10 arranques en frío dio TotalTime 539 a 1555 ms (mediana 838,5); `fab-add-task` aparece a los 3 a 4 s (incluye ~2,1 s de latencia del dump).
+- Diálogo del sistema: la captura del hook muestra el splash de Expo, sin diálogo.
+
+**c) Causa demostrada con logcat.** `pm clear` + relanzamiento. El sistema dispara "Destroy timeout of remove-task" entre 1,03 y 1,07 s después de cada `pm clear` (6 de 6 filas). Si el proceso nuevo arranca unos 150 ms o menos antes, `am_kill ... remove task` lo mata y queda el splash (`failed to attach` a los 10 s).
+- Aciertos con 260 ms o más entre arranque y temporizador; fallos con 100 ms (04:39:17) y 145 ms (04:47:50).
+- El umbral exacto es inferencia (2 fallos y 5 aciertos).
+- Existe en todas las pruebas: el temporizador aparece en cada relanzamiento tras `pm clear`; solo el tiempo decide si rompe.
+
+**d) Primer intento: `autoLaunch:false`.** Quita el lanzamiento de Appium al crear la sesión (verificado en el log de Appium). No corrige la causa: el fallo se reprodujo después. Se mantiene por quitar un arranque innecesario.
+
+**e) Corrección aplicada (variante A, resuelta).** `resetApp()`: `terminateApp`, sondeo con `driver.waitUntil` (timeout 10 s, intervalo 100 ms) hasta que `dumpsys activity activities` no muestre `* Task{` ni `ActivityRecord{` del paquete, `pm clear`, `activateApp`. No se sondea `pidof`: `terminateApp` ya espera a que el proceso muera. La línea residual `mLastFocusedRootTask=Task{...}` queda para siempre en el dump y se ignora a propósito. La variante B (pausa fija de ~1,5 s) no hizo falta.
+
+**f) Verificación (resuelta).** Pixel_API34, mediciones en el dispositivo (`depuracion1-medicion_a.txt`, `depuracion1-medicion_bcd.txt`), con `adb logcat -b all -c` antes de cada una:
+- Tras `terminateApp` (= `am force-stop`) el proceso muere al instante y la tarea desaparece de `dumpsys` a 0,98 / 1,00 / 1,08 s (3 de 3).
+- Control negativo: `pm clear` con la app terminada y sin tarea, 5 de 5 sin "Destroy timeout of remove-task".
+- Controles positivos: `pm clear` con la app viva, 3 de 3 con el temporizador a +1,06 s; force-stop + `pm clear` inmediato, 3 de 3 con el temporizador. Esperar a que desaparezca la tarea es necesario y suficiente en estas mediciones.
+- Criterio de aceptación (`depuracion1-ciclos_api34.txt`, `depuracion1-ciclos_pixel8.txt`): `adb uninstall` + suite con logcat completo por ciclo. Pixel_API34: 5 ciclos, 8/8 pruebas verdes (119 a 125 s). Pixel_8: 3 ciclos, 8/8 verdes (111 a 124 s). En los 8 logcats: 0 "Destroy timeout of remove-task", 0 `am_kill ... remove task`, 0 `failed to attach`.
+- Resultado: antes, 3 fallos en 12 intentos (API 34); después, 0 fallos en 8 ciclos. **Muestra pequeña**: sirve para el criterio, no descarta una tasa baja. Pixel_8 corrió con Pixel_API34 encendido pero inactivo.
+- `restartApp()` no se modificó (relanza tras el force-stop sin esperar la tarea); el evento no apareció en los 8 logcats.
+
+**g) Evidencia.**
+- `docs/img/eva3/depuracion1-splash-bloqueado.png`
+- `docs/evidencia/depuracion1-logcat-carrera.txt`
+- `docs/evidencia/depuracion1-medicion_a.txt`, `depuracion1-medicion_bcd.txt`, `depuracion1-ciclos_api34.txt`, `depuracion1-ciclos_pixel8.txt` (los logcat completos de cada ciclo quedan en `e2e/logs/`, ignorada por git)
+- `docs/img/eva3/pixel-api34-app.png`
+- Limitaciones: el XML del hook no se guarda con la app en el splash (`getPageSource` agota su espera); `adb logcat -c` no vació el buffer de eventos, usar `adb logcat -b all -c` (sin verificar).
+
+## 5. Pendientes
+
+- Specs de foto, ubicación y permisos.
+- Segundo caso de depuración con rendimiento (`TaskItem`, build debug con Metro/Profiler).
+- Casos del FAB sobre "Eliminar" y del teclado.
+- Auditoría ligera: `npm audit`, permisos del manifest.
+- Matriz con la fila de Pixel_8 completa (ficha con `wm size`/`wm density`).
+- README final en la raíz. Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
+
+## 6. Reglas de trabajo
+
+- No inventar selectores ni datos; mostrar salidas reales.
+- No debilitar aserciones para que una prueba pase.
+- Sin commit ni push sin confirmación.
+- Un build de Gradle a la vez.
+- Salidas de máximo 40 líneas; lo largo va a `e2e/logs/` con ruta y resumen.

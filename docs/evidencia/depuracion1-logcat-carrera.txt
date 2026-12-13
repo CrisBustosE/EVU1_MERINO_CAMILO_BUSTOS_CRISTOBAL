@@ -1,0 +1,22 @@
+# Depuración 1: carrera pm clear / relanzamiento en Pixel_API34 (Android 14)
+# Fuente: adb logcat -d -v threadtime -b all (hora UTC del emulador, 2026-12-13), filtrado a las líneas relevantes
+# Fallo observado: tasks.e2e.ts, 'crea una tarea...': fab-add-task no apareció (splash bloqueado)
+12-13 04:39:15.256   534  2774 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.anonymous.todoapp/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-13 04:39:15.311   534   567 I am_proc_start: [0,22397,10196,com.anonymous.todoapp,next-top-activity,{com.anonymous.todoapp/com.anonymous.todoapp.MainActivity}]
+12-13 04:39:16.239   534   554 I ActivityTaskManager: Displayed com.anonymous.todoapp/.MainActivity for user 0: +1s3ms
+12-13 04:39:16.489   534  1792 I ActivityManager: Force stopping com.anonymous.todoapp appid=10196 user=0: clear data
+12-13 04:39:16.515   534  1792 I am_kill : [0,22397,com.anonymous.todoapp,0,stop com.anonymous.todoapp due to clear data]
+12-13 04:39:16.873   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10196 user=-1: clearApplicationUserData
+12-13 04:39:17.237   534   832 I wm_task_removed: [91,91,0,removeChild, last child = ActivityRecord{cdfc131 u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{5086016 #91 type=standard A=10196:com.anonymous.todoapp}]
+12-13 04:39:17.509   534   953 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.anonymous.todoapp/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-13 04:39:17.550   534   567 I am_proc_start: [0,22470,10196,com.anonymous.todoapp,next-top-activity,{com.anonymous.todoapp/com.anonymous.todoapp.MainActivity}]
+12-13 04:39:17.650   534   557 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{5086016 #91 type=standard A=10196:com.anonymous.todoapp}
+12-13 04:39:17.688   534   557 I am_kill : [0,22470,com.anonymous.todoapp,-10000,remove task]
+12-13 04:39:27.555   534   566 W ActivityManager: Process ProcessRecord{98f4081 22470:com.anonymous.todoapp/u0a196} failed to attach
+12-13 04:39:27.555   534   566 I am_process_start_timeout: [0,22470,10196,com.anonymous.todoapp]
+12-13 04:39:54.618   534  2775 I ActivityManager: Force stopping com.anonymous.todoapp appid=10196 user=0: clear data
+12-13 04:39:54.624   534  2775 I wm_task_removed: [92,92,0,removeChild, last child = ActivityRecord{c455d5a u0 com.anonymous.todoapp/.MainActivity t-1 f}} in Task{9965b8b #92 type=standard A=10196:com.anonymous.todoapp}]
+12-13 04:39:54.665   534   566 I ActivityManager: Force stopping com.anonymous.todoapp appid=10196 user=-1: clearApplicationUserData
+12-13 04:39:54.913   534  2775 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.anonymous.todoapp/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-13 04:39:54.981   534   567 I am_proc_start: [0,22527,10196,com.anonymous.todoapp,next-top-activity,{com.anonymous.todoapp/com.anonymous.todoapp.MainActivity}]
+12-13 04:39:55.919   534   554 I ActivityTaskManager: Displayed com.anonymous.todoapp/.MainActivity for user 0: +1s20ms
