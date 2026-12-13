@@ -1,4 +1,4 @@
-# To-Do List — EVU1 y EVU2 Desarrollo de Aplicaciones Móviles
+# To-Do List — EVU1, EVU2 y EVU3 Desarrollo de Aplicaciones Móviles
 
 Aplicación móvil de lista de tareas desarrollada con **React Native + Expo** y **TypeScript**. Permite agregar, editar y eliminar tareas con título y descripción (Unidad 1) y, además, adjuntar una foto con cámara o galería, registrar la ubicación donde se creó la tarea con acceso directo a mapas, y recibir retroalimentación háptica, todo con permisos pedidos solo bajo demanda (Unidad 2).
 
@@ -482,6 +482,166 @@ Trabajo en ramas y Pull Requests en GitHub, con commits según Conventional Comm
 | #7 | `feat/location` | Camilo | Ubicación, mapas y háptica, `usePermissionRefresh` |
 | #8 | `docs/evu2-readme` | Camilo y Cristóbal | README de la Unidad 2: foto, cámara y permisos, capturas en Android, cobertura de pruebas y este PR |
 | #9 | `fix/android-keyboard` | Cristóbal | Pie fijo (`FormActions` + `useKeyboardHeight`) para que "Cancelar"/"Guardar" queden sobre el teclado en Android |
+
+## Unidad 3: Emuladores, depuración y pruebas automatizadas
+
+En esta unidad no se agregan funcionalidades: se prueba y depura la app en emuladores Android, con una suite de pruebas automatizadas con Appium como pieza central.
+
+### Alcance
+
+La pauta nombra herramientas del ecosistema Ionic; estas son las equivalentes que usamos:
+
+| Pauta | Usado en el proyecto | Para qué |
+|---|---|---|
+| Ionic | React Native + Expo | Framework de la app (permitido por el profesor desde la Unidad 1) |
+| Capacitor | Módulos `expo-*` y `Linking` | APIs del dispositivo (Unidad 2) |
+| Jest | Jest con `jest-expo` y `@testing-library/react-native` | Pruebas unitarias y de componentes con módulos nativos simulados |
+| Appium | Appium 3.9.1 + driver UiAutomator2 8.7.3 + WebdriverIO 9.32.0 + Mocha | Pruebas E2E en emuladores Android |
+
+**APK release en vez de Expo Go.** Appium necesita una app instalada en el emulador, así que ahora se compila la app (`npm run android:build`). Primero se validó el entorno con un build debug ([`docs/EVU3_SETUP_WINDOWS.md`](docs/EVU3_SETUP_WINDOWS.md)); la suite usa el APK release, que no depende de Metro. Es un cambio aditivo (excepción EVA 3 en [`AGENTS.md`](AGENTS.md)): la app sigue funcionando en Expo Go.
+
+Fuera de alcance: backend, sincronización y cifrado, por indicación del profesor; sin simulador de iOS, por no tener macOS.
+
+### Configuración de emuladores
+
+| Dispositivo | Sistema | Pantalla | Equipo | Qué se ejecutó |
+|---|---|---|---|---|
+| Pixel_8 (AVD) | Android 17 / API 37, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8; specs de permisos y ubicación por separado |
+| Pixel_API34 (AVD) | Android 14 / API 34, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8 y suite de 19 |
+| Pixel4_API30 (AVD) | Android 11 / API 30, x86_64, Google APIs | 1080x2280, 440 dpi | Camilo (i3-10110U, 12 GB, WHPX; renderizado por software) | Suite de 8 |
+| iPhone 14 (físico) | iOS 27.2.1 | — | Camilo | Pruebas manuales (Unidad 2) |
+
+Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 2).
+
+**Qué se simula en los emuladores:**
+
+| Simulación | Cómo |
+|---|---|
+| Estado limpio por prueba | `resetApp()`: `terminateApp`, espera a que el sistema suelte la tarea, `pm clear` y `activateApp` (ver Depuración 1) |
+| Permiso concedido | `adb shell pm grant` |
+| Permiso denegado | Diálogo real del sistema; el botón se tomó de `uiautomator dump` (`com.android.permissioncontroller:id/permission_deny_button`) |
+| Permiso bloqueado | `adb shell pm set-permission-flags <paquete> <permiso> user-fixed` |
+| Ubicación | Proveedores de prueba de Android (`cmd location providers`, `network` y `gps`) con una posición en Santiago. `adb emu geo fix` no fue fiable: 0 de 10 entregas bajo Appium, frente a 3 de 3 en ~2 s con los proveedores de prueba |
+| Tamaños de pantalla | AVD con distinta resolución y densidad (tabla anterior) |
+
+**Problemas del entorno en Windows** (detalle en [`docs/EVU3_SETUP_WINDOWS.md`](docs/EVU3_SETUP_WINDOWS.md)):
+
+| Problema | Solución |
+|---|---|
+| PowerShell bloqueaba `npm` | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` |
+| Timeout al descargar Gradle | `networkTimeout=120000` en `gradle-wrapper.properties` |
+| Dos builds de Gradle a la vez (bloqueo) | `gradlew --stop` y regla de un build a la vez |
+| Java no descargaba el SDK (IPv6 tras CGNAT) | `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true` |
+| Rutas de más de 260 caracteres en la compilación C++ | Rutas largas en Windows, CMake 3.31.6 (Ninja 1.12.1) y proyecto en `C:\dev\todo` |
+| AVD `Medium_Phone_API_37.0` se cerraba al abrir | Se reemplazó por `Pixel_8` |
+| Pixel4_API30: el driver Vulkan de la GPU integrada no es compatible | El emulador dibuja por software |
+
+| App en Pixel_API34 | Suite en Pixel4_API30 |
+|:---:|:---:|
+| <img src="docs/img/eva3/pixel-api34-app.png" width="180"> | <img src="docs/img/eva3/pixel4-api30-e2e.png" width="420"> |
+
+### Depuración
+
+#### Caso 1: `fab-add-task` no aparece (splash bloqueado por `pm clear`)
+
+- **Síntoma:** de forma intermitente la prueba no encontraba el botón "+" (`fab-add-task`) y la app quedaba en el splash de Expo. En Pixel_API34 falló en 3 de 8 corridas completas, en pruebas distintas.
+- **Herramientas:** captura y árbol de la pantalla guardados por el hook `afterTest` de WebdriverIO, `adb logcat -b all`, `adb shell dumpsys activity activities` y `am start -W`.
+- **Hipótesis descartadas:** arranque lento (`am start -W` en 10 arranques en frío: 539 a 1555 ms) y un diálogo del sistema (la captura muestra el splash, sin diálogo). `autoLaunch:false` quitó un arranque innecesario, pero el fallo se repitió.
+- **Causa (logcat):** `pm clear` con la tarea de la app aún viva dispara "Destroy timeout of remove-task" entre 1,03 y 1,07 s después. Si el proceso nuevo arranca justo antes, el sistema lo mata (`am_kill ... remove task`) y queda el splash.
+- **Solución:** `resetApp()` (`e2e/helpers/app.ts`) espera, sondeando `dumpsys activity activities`, a que el sistema suelte la tarea antes del `pm clear`.
+- **Resultado:** antes, 3 fallos en 8 corridas en Pixel_API34; después, 0 fallos en 8 ciclos de desinstalar + suite (5 en Pixel_API34 y 3 en Pixel_8) y 0 eventos "Destroy timeout" en sus logcats. La muestra es pequeña: no descarta una tasa baja.
+- **Evidencia:** [`depuracion1-logcat-carrera.txt`](docs/evidencia/depuracion1-logcat-carrera.txt), [`depuracion1-medicion_a.txt`](docs/evidencia/depuracion1-medicion_a.txt), [`depuracion1-medicion_bcd.txt`](docs/evidencia/depuracion1-medicion_bcd.txt), [`depuracion1-ciclos_api34.txt`](docs/evidencia/depuracion1-ciclos_api34.txt), [`depuracion1-ciclos_pixel8.txt`](docs/evidencia/depuracion1-ciclos_pixel8.txt).
+
+| Splash bloqueado (captura del hook) |
+|:---:|
+| <img src="docs/img/eva3/depuracion1-splash-bloqueado.png" width="180"> |
+
+#### Caso 2: rendimiento de `TaskItem`
+
+<!-- Cristóbal completa -->
+
+#### Caso 3: teclado
+
+<!-- Cristóbal completa -->
+
+### Pruebas automatizadas
+
+**Jest:** `npm test` ejecuta **139 pruebas en 21 suites** (8 más que en la Unidad 2, agregadas con los `testID`; verificado en `main`, [`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 1).
+
+**Appium (E2E).** La suite vive en `e2e/` (WebdriverIO + Mocha) y prueba el APK release en el emulador. Cada prueba parte de un estado limpio con `resetApp()`; los selectores son los `testID` de la app, leídos de la jerarquía real de la pantalla; si una prueba falla, el hook `afterTest` guarda captura y árbol de la pantalla en `e2e/logs/`.
+
+```bash
+npm --prefix e2e install
+npm --prefix e2e run driver:install
+# Emulador encendido con el APK instalado. E2E_APK: ruta del APK; E2E_UDID: por defecto emulator-5554
+npm run e2e
+```
+
+| Spec | Pruebas | Qué cubre |
+|---|:---:|---|
+| `smoke.e2e.ts` | 1 | La app abre y muestra el título y el botón "+" |
+| `tasks.e2e.ts` | 7 | Crear, título vacío, editar, eliminar (cancelar y confirmar), persistencia al reabrir, ordenar por los 3 criterios, "Ver más / Ver menos" |
+| `permissions.e2e.ts` | 6 | No pide permisos al iniciar; ubicación denegada (aviso, "Abrir ajustes" y guardar sin ubicación); ubicación bloqueada sin diálogo; "Abrir ajustes" abre los ajustes del sistema y se vuelve a la app; cámara denegada (la galería sigue disponible); cámara bloqueada |
+| `location.e2e.ts` | 5 | Registrar ubicación (dirección o coordenadas con precisión); se muestra en la lista; quitarla antes de guardar; "Abrir en mapas" lanza un intent `geo:`; solo lectura al editar |
+
+Los specs de permisos y ubicación están en el PR #19, aún sin fusionar.
+
+**Resultados, suite de 8 (smoke + tareas):**
+
+| Dispositivo | Corridas | Resultado | Tiempo total |
+|---|---|---|---|
+| Pixel_8 | 3 seguidas | 3/3 verdes | 1:54, 1:56, 1:57 |
+| Pixel_8 | 3 ciclos de desinstalar + suite | 3/3 verdes | 111 a 124 s |
+| Pixel_API34 | 3 seguidas | 3/3 verdes | 1:38, 1:44, 1:40 |
+| Pixel_API34 | 5 ciclos de desinstalar + suite | 5/5 verdes | 119 a 125 s |
+| Pixel4_API30 | 3 | 3/3 verdes | 5:02, 4:13, 4:12 |
+
+El tiempo total incluye levantar Appium y crear la sesión de cada spec. Pixel4_API30 es más lento por el equipo anfitrión y el renderizado por software, no por la app.
+
+**Resultados, specs de permisos y ubicación (PR #19):**
+
+<!-- verificar tras fusionar #19 -->
+
+| Dispositivo | Corridas | Resultado | Tiempo |
+|---|---|---|---|
+| Pixel_API34 | 3 seguidas de la suite completa (19 pruebas) | 3/3 verdes | 209, 219, 210 s |
+| Pixel_8 | 1 de cada spec | permisos 6/6, ubicación 5/5 | 55,3 s y 45,8 s |
+| Pixel4_API30 | <!-- Camilo completa: suite de 19 en Pixel4_API30 --> | | |
+
+Como control, al quitar el bloqueo del permiso en el caso "ubicación bloqueada" la prueba falla; al restaurarlo vuelve a pasar.
+
+**Límites de la suite E2E:** el timeout del GPS no se reproduce con una fuente de ubicación activa y queda cubierto por Jest; la dirección depende del geocodificador del sistema, por eso se acepta dirección o coordenadas; el sistema oculta la URI del intent de mapas en logcat, así que las coordenadas las verifica el test Jest de `maps.ts`.
+
+### Seguridad
+
+Auditoría ligera ([`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección "Auditoría de seguridad"):
+
+| Revisión | Resultado | Acción |
+|---|---|---|
+| `npm audit` (raíz) | 28 vulnerabilidades: 1 crítica, 4 altas, 23 moderadas. 18 en jest/jest-expo y 10 en el árbol de producción (`--omit=dev`) | Riesgo aceptado (abajo) |
+| `npm audit` (`e2e/`) | 33: 17 altas, 16 moderadas, todas en dependencias de desarrollo (Appium, WebdriverIO, Mocha) | Riesgo aceptado: ningún arreglo sin cambio de versión mayor |
+| Secretos | Sin claves ni tokens en el árbol ni en el historial (`git grep`, `git log --all -p`) | — |
+| `.gitignore` | `.env` no estaba ignorado | Agregado |
+| Permisos del APK release | Sin `ACCESS_BACKGROUND_LOCATION` ni `RECORD_AUDIO`; aparece `SYSTEM_ALERT_WINDOW`, que la app no usa | Anotado: quitarlo exige recompilar el APK |
+
+Las 10 vulnerabilidades "de producción" están, según su ruta de dependencias (`npm explain`), en herramientas de desarrollo (Expo CLI, Metro y el middleware de desarrollo de React Native), no en el código de la app; no se revisó el bundle del APK para confirmarlo. `npm audit fix` actualizaba `expo` y `jest-expo` y agregaba módulos nativos, lo que obligaba a recompilar y repetir el E2E, así que se revirtió.
+
+### Proceso
+
+El responsable es quien escribió los commits del PR.
+
+| PR | Rama | Responsable | Revisión y fusión | Contenido |
+|:---:|---|---|---|---|
+| #11 | `docs/evu3-scope` | Cristóbal | Camilo | Plan de la Unidad 3, notas del entorno en Windows y excepción EVA 3 en `AGENTS.md` |
+| #12 | `chore/android-native-config` | Cristóbal | Camilo | `android.package`, permisos de ubicación y script `android:build` |
+| #13 | `chore/e2e-testids` | Cristóbal | Camilo | `testID` en la interfaz y 8 pruebas Jest |
+| #14 | `test/e2e-setup` | Cristóbal | Camilo (resolvió el conflicto de `package.json`) | Paquete `e2e/` (Appium + WebdriverIO + Mocha) y prueba smoke |
+| #15 | `test/e2e-tasks` | Cristóbal | Camilo | `tasks.e2e.ts` (7 pruebas) |
+| #16 | `test/e2e-stability` | Cristóbal | Camilo | Corrección de `resetApp()` (Depuración 1) y diagnóstico de fallos |
+| #17 | `docs/evu3-pixel4-api30` | Camilo | Fusionado por Camilo | Corridas en Pixel4_API30 |
+| #18 | `chore/security-audit` | Camilo | Fusionado por Cristóbal | Auditoría de seguridad y `.env` en `.gitignore` |
+| #19 | `test/e2e-device-apis` | Cristóbal | Pendiente | Specs de permisos (6) y ubicación (5) |
+| — | `docs/evu3-readme` | Camilo | Pendiente | Esta sección del README |
 
 ## Uso de agentes de IA
 
