@@ -11,6 +11,7 @@ Corte: 2026-12-13. Los datos salen de salidas reales de esta sesión; lo que es 
 | #13 | `chore/e2e-testids` | `main` | `testID` en la UI, 8 tests Jest nuevos (139 en total), `coverage/` ignorado |
 | #14 | `test/e2e-setup` | #13 | Paquete `e2e/` (Appium + WebdriverIO + Mocha), smoke |
 | #15 | `test/e2e-tasks` | #14 | `e2e/specs/tasks.e2e.ts` (7 casos) y `e2e/helpers/tasks.ts` |
+| #16 | `test/e2e-stability` | #15 | `resetApp()` con espera de la tarea, diagnóstico de fallos, evidencia de la Depuración 1 |
 
 Todos abiertos, sin mergear. Al mergear cada uno hay que cambiar la base del siguiente o hacer rebase.
 
@@ -95,3 +96,22 @@ Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el
 - Sin commit ni push sin confirmación.
 - Un build de Gradle a la vez.
 - Salidas de máximo 40 líneas; lo largo va a `e2e/logs/` con ruta y resumen.
+
+## 7. Decisiones
+
+**Cadena de PR y orden de merge.** #11 y #12 van a `main`; #13 a `main`; #14 sobre #13; #15 sobre #14; #16 sobre #15. Orden: #11 primero, luego #12, #13, #14, #15 y #16, con merge commit (no squash).
+
+**Entrega (datos del usuario).**
+- La evaluación se presenta en el README; se entrega un txt con la URL del repo; el tag de entrega es `eva3-entrega`.
+- Todo debe estar en `main` antes del lunes 14 a las 23:59; la meta del usuario es cerrar el domingo por la noche.
+- El repo debe ser público y las capturas deben vivir dentro del repo (`docs/img/eva3/`).
+
+**Idioma.** Prefijo Conventional Commits; mensaje de commit y título de PR en inglés; descripciones de PR, README e informe en español.
+
+**Regla de cifras.** Toda cifra del informe sale de una tabla con su desglose; no se usan resúmenes ni denominadores sin verificar (el "3 de 12" fue un error corregido; la cifra verificada es 3 de 8, sección 3).
+
+**Caso de depuración 2 (rendimiento), plan.** Medir con `adb shell dumpsys gfxinfo com.anonymous.todoapp` el porcentaje de frames lentos al hacer scroll con unas 50 tareas, antes y después de optimizar `TaskItem` (la medición del texto "gemelo" invisible). Build debug solo si hace falta.
+
+**Caso de depuración 3, candidatos.** FAB sobre el último "Eliminar" y teclado cubriendo botones, solo si se confirman con una captura real.
+
+**Reparto.** Foto, ubicación y permisos los hace el usuario con el agente, salvo que Camilo confirme que se encarga de ubicación y permisos.
