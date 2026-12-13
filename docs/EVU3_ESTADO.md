@@ -12,6 +12,7 @@ Corte: 2026-12-13. Los datos salen de salidas reales de esta sesión; lo que es 
 | #14 | `test/e2e-setup` | #13 | Paquete `e2e/` (Appium + WebdriverIO + Mocha), smoke |
 | #15 | `test/e2e-tasks` | #14 | `e2e/specs/tasks.e2e.ts` (7 casos) y `e2e/helpers/tasks.ts` |
 | #16 | `test/e2e-stability` | #15 | `resetApp()` con espera de la tarea, diagnóstico de fallos, evidencia de la Depuración 1 |
+| #19 | `test/e2e-device-apis` | `main` | `e2e/helpers/device.ts`, specs de permisos (6) y ubicación (5) |
 
 Todos mergeados en `main` (merge commit, no squash) en el orden #11, #12, #13, #14, #15, #16; no quedan PRs abiertos de la cadena. Verificado en `main` (`531c449`): `npm test` 21 suites y 139 tests, `tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores, y 1 corrida de `npm run e2e` en Pixel_API34 con 8/8 verdes (124 s).
 
@@ -82,7 +83,7 @@ Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el
 
 ## 5. Pendientes
 
-- Specs de foto, ubicación y permisos.
+- Specs de foto (permisos y ubicación hechos, sección 8).
 - Segundo caso de depuración con rendimiento (`TaskItem`, build debug con Metro/Profiler).
 - Casos del FAB sobre "Eliminar" y del teclado.
 - Auditoría ligera: `npm audit`, permisos del manifest.
@@ -114,3 +115,25 @@ Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el
 **Caso de depuración 3, candidatos.** FAB sobre el último "Eliminar" y teclado cubriendo botones, solo si se confirman con una captura real.
 
 **Reparto.** Foto, ubicación y permisos los hace el usuario con el agente, salvo que Camilo confirme que se encarga de ubicación y permisos.
+
+## 8. Tarea 2: specs de permisos y ubicación (PR #19)
+
+**Resultados.** `e2e/specs/permissions.e2e.ts` (6 casos) y `e2e/specs/location.e2e.ts` (5 casos), con helpers en `e2e/helpers/device.ts`.
+
+| Dispositivo | Corridas | Resultado |
+|---|---|---|
+| Pixel_API34 | 3 corridas completas seguidas (smoke 1 + tasks 7 + permisos 6 + ubicación 5 = 19 pruebas) | 3/3 verdes (209, 219, 210 s) |
+| Pixel_API34 | mutación: quitar `blockLocation()` del caso "ubicación bloqueada" (sha256 `d0323c5f…` a `0ea9d95c…`) | el caso falló; restaurado, hash `d0323c5f…` idéntico |
+| Pixel_8 (API 37) | 1 corrida de cada spec nueva | permisos 6/6, ubicación 5/5 (55,3 s y 45,8 s) |
+
+En Pixel_8 no hubo diferencias: el diálogo del sistema (`com.android.permissioncontroller:id/permission_deny_button`), el `START` de `ActivityTaskManager` en logcat y `topResumedActivity` funcionaron igual (los casos que dependen de ellos pasaron). Solo se corrió la suite nueva ahí, no la completa.
+
+**Desviaciones.**
+- `adb emu geo fix` no es fiable en este AVD: 0 de 10 entregas bajo Appium. Se usan los proveedores de prueba de Android (`cmd location providers`, `network` y `gps`): 3 de 3 entregas en ~2 s, activos solo durante el spec de ubicación.
+- Caso de timeout del GPS omitido: con una fuente de ubicación activa en el emulador no se reproduce; lo cubren los tests Jest del servicio.
+- La dirección depende del geocodificador del sistema (puede requerir red): se acepta dirección legible o coordenadas. La precisión varía según la fuente que responda (se vio ± 5, 47 y 68 m), por eso solo se comprueba el formato `± N m`.
+- "Abrir en mapas": el sistema redacta la URI en logcat (`dat=geo:`); las coordenadas no se verifican en E2E, las cubre el test Jest de `maps.ts`.
+
+**Hallazgo de la app (teclado).** Con el teclado abierto, que es el estado inicial del formulario (el título toma el foco), el pie fijo recorta el aviso de permiso y su botón "Abrir ajustes": en el dump los bounds quedan vacíos (`[42,1348][1037,1342]`); con el teclado cerrado son `[42,1348][1037,1572]`. El usuario no ve el mensaje del criterio 14 hasta ocultar el teclado. Los casos de permisos ocultan el teclado antes de pulsar. Captura: `e2e/logs/dump/s3.png` (local, no versionada; falta copiarla a `docs/img/eva3/` si se usa como evidencia). Candidato a Depuración 3, aún sin confirmar como caso.
+
+**Entorno.** Pixel_API34 se reinició en frío durante el trabajo para descartar estado de Google Play Services; el comportamiento de `geo fix` no mejoró después.
