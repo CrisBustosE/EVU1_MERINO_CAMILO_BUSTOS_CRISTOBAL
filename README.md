@@ -513,6 +513,14 @@ Por indicación del profesor, el centro de la EVA 3 son las pruebas automatizada
 
 Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 2).
 
+| Build-Tools 37.0.0 | NDK 27.1.12297006 | CMake 3.31.6 |
+|:---:|:---:|:---:|
+| <img src="docs/img/eva3/sdk-build-tools-37.png" alt="Android Studio, SDK Tools: Android SDK Build-Tools 37.0.0 instalado" width="180"> | <img src="docs/img/eva3/sdk-ndk-27.png" alt="Android Studio, SDK Tools: NDK 27.1.12297006 instalado" width="180"> | <img src="docs/img/eva3/sdk-cmake-3-31-6.png" alt="Android Studio, SDK Tools: CMake 3.31.6 instalado" width="180"> |
+
+| Device Manager: Pixel_8 y Pixel_API34 |
+|:---:|
+| <img src="docs/img/eva3/device-manager-avds.png" alt="Device Manager de Android Studio con los AVD Pixel 8 (API 37) y Pixel_API34 (API 34)" width="420"> |
+
 **Qué se simula en los emuladores:**
 
 | Simulación | Cómo |
