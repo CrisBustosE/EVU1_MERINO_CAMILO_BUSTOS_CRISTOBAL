@@ -513,9 +513,17 @@ Por indicación del profesor, el centro de la EVA 3 son las pruebas automatizada
 
 Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 2).
 
-| Build-Tools 37.0.0 | NDK 27.1.12297006 | CMake 3.31.6 |
-|:---:|:---:|:---:|
-| <img src="docs/img/eva3/sdk-build-tools-37.png" alt="Android Studio, SDK Tools: Android SDK Build-Tools 37.0.0 instalado" width="180"> | <img src="docs/img/eva3/sdk-ndk-27.png" alt="Android Studio, SDK Tools: NDK 27.1.12297006 instalado" width="180"> | <img src="docs/img/eva3/sdk-cmake-3-31-6.png" alt="Android Studio, SDK Tools: CMake 3.31.6 instalado" width="180"> |
+**Build-Tools 37.0.0**
+
+<img src="docs/img/eva3/sdk-build-tools-37.png" alt="Android Studio, SDK Tools: Android SDK Build-Tools 37.0.0 instalado" width="600">
+
+**NDK 27.1.12297006**
+
+<img src="docs/img/eva3/sdk-ndk-27.png" alt="Android Studio, SDK Tools: NDK 27.1.12297006 instalado" width="600">
+
+**CMake 3.31.6**
+
+<img src="docs/img/eva3/sdk-cmake-3-31-6.png" alt="Android Studio, SDK Tools: CMake 3.31.6 instalado" width="600">
 
 | Device Manager: Pixel_8 y Pixel_API34 |
 |:---:|
@@ -697,6 +705,10 @@ El responsable es quien escribió los commits del PR.
 | #22 | `docs/readme-eva3-update` | Cristóbal | Fusionado por Cristóbal | Actualización de la sección de la EVA 3 del README |
 | #23 | `perf/taskitem-measure` | Cristóbal | Fusionado por Cristóbal | Caso 2 (rendimiento de `TaskItem`), resultado negativo y scripts `e2e/perf/` |
 | #24 | `test/e2e-api30-skip` | Camilo | Fusionado por Camilo | Omitir casos E2E cuando faltan comandos de adb en el dispositivo |
+| #25 | `docs/readme-final` | Cristóbal | Fusionado por Cristóbal | README y estado finales de la EVA 3 con la matriz de la suite de 21 verificada |
+| #26 | `docs/readme-sdk-images` | Cristóbal | Fusionado por Cristóbal | Capturas del SDK y del Device Manager en el README |
+
+La tabla cubre hasta el #26; el PR que la actualiza no se lista a sí mismo.
 
 ## Uso de agentes de IA
 

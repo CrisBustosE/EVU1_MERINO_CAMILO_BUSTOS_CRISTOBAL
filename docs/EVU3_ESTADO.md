@@ -20,8 +20,12 @@ Corte: 2026-12-13. Los datos salen de salidas reales de esta sesión; lo que es 
 | #22 | `docs/readme-eva3-update` | `main` | Actualización del README de la EVA 3 |
 | #23 | `perf/taskitem-measure` | `main` | Caso 2 (sección 11) y scripts `e2e/perf/` |
 | #24 | `test/e2e-api30-skip` | `main` | Omitir casos E2E por capacidad del dispositivo (Camilo; fusionó Camilo) |
+| #25 | `docs/readme-final` | `main` | README y estado finales de la EVA 3 con la matriz de la suite de 21 verificada |
+| #26 | `docs/readme-sdk-images` | `main` | Capturas del SDK y del Device Manager en el README |
 
-Mergeados en `main` con merge commit (no squash): #11 a #24 (quién fusionó cada uno: README, tabla de proceso). `main` en `221f9ae` tras el #24.
+La tabla cubre hasta el #26; el PR que la actualiza no se lista a sí mismo.
+
+Mergeados en `main` con merge commit (no squash): #11 a #26 (quién fusionó cada uno: README, tabla de proceso). `main` en `221f9ae` tras el #24.
 
 Lo ya integrado en `main` de la cadena:
 - `e2e/wdio.conf.ts`: hook `afterTest` (guarda screenshot y page source en `e2e/logs/` si una prueba falla) y `'appium:autoLaunch': false`.
