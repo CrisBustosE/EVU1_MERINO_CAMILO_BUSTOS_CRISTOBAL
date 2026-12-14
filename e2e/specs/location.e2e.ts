@@ -7,6 +7,7 @@ import {
   addLocation,
   grantLocation,
   openForm,
+  skipUnlessSupported,
   startMockLocation,
   stopMockLocation,
 } from '../helpers/device';
@@ -27,7 +28,8 @@ async function createTaskWithLocation(title: string): Promise<string> {
 }
 
 describe('Ubicación', () => {
-  before(() => {
+  before(function () {
+    skipUnlessSupported(this, 'cmd', 'location', 'providers');
     startMockLocation();
   });
 

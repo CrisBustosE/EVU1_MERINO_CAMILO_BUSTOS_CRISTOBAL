@@ -1,10 +1,34 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { driver } from '@wdio/globals';
 import { APP_PACKAGE, UDID } from '../config';
 import { byTestId } from './selectors';
 
 const adb = (...args: string[]): string =>
   execFileSync('adb', ['-s', UDID, ...args], { encoding: 'utf8', stdio: 'pipe' });
+
+const commandSupport = new Map<string, boolean>();
+
+/**
+ * Sondea `adb shell <command>` sin argumentos (solo imprime ayuda o un error de uso, no cambia el dispositivo).
+ * No soportado si stdout o stderr dicen "Unknown command" (p. ej. `cmd location providers` en API 30). Caché por sesión.
+ */
+export function supportsCommand(...command: string[]): boolean {
+  const key = command.join(' ');
+  let supported = commandSupport.get(key);
+  if (supported === undefined) {
+    const { stdout, stderr } = spawnSync('adb', ['-s', UDID, 'shell', ...command], { encoding: 'utf8' });
+    supported = !`${stdout}${stderr}`.includes('Unknown command');
+    commandSupport.set(key, supported);
+  }
+  return supported;
+}
+
+/** Omite la prueba (o la suite, desde `before`) si el dispositivo no tiene el comando; el motivo queda en la salida. */
+export function skipUnlessSupported(context: Mocha.Context, ...command: string[]): void {
+  if (supportsCommand(...command)) return;
+  console.log(`[omitido] ${command.join(' ')} no existe en este dispositivo`);
+  context.skip();
+}
 
 const LOCATION_PERMISSIONS = ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION'];
 

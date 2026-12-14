@@ -51,6 +51,7 @@ Rama actual: `test/e2e-device-apis` (desde `main`), para los specs de permisos y
 | Pixel_API34 | desinstalar + suite, ciclos 1 y 2 | verdes | 1:47, 1:42 |
 | Pixel_API34 | primera corrida en frío, ciclo 3, ciclo 1 con `autoLaunch:false` | 1 fallo cada una (`fab-add-task`) | 2:19, 2:22, 2:14 |
 | Pixel4_API30 | 3 (16:29, 17:07 y 17:11 UTC) | 3/3 verdes (8/8 en cada una) | 5:02, 4:13, 4:12 |
+| Pixel4_API30 | 1, suite completa de 21 pruebas (smoke 1 + tasks 7 + permisos 8 + ubicación 5), APK `app-release-main.apk` (sha256 `8640d03d…`) | 13 verdes y 8 omitidas: en API 30 no existen `cmd location providers` (ubicación 5) ni `pm set-permission-flags` (permisos 3: ubicación bloqueada, "Abrir ajustes", cámara bloqueada), ambos responden "Unknown command". Resumen: `docs/evidencia/pixel4-api30-suite21.txt` | 10:36 |
 
 Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el fallo de `fab-add-task` (3 de 8). Desglose: primera corrida en frío (falló), 3 seguidas (verdes), ciclos 1 y 2 de desinstalar + suite (verdes), ciclo 3 (falló), ciclo 1 con `autoLaunch:false` (falló). En Pixel_8, 6 corridas sin este fallo (3 tras corregir esperas, 3 antes; el único fallo de esas 3 fue otro: ordenar, por no esperar la lista).
 
@@ -166,6 +167,8 @@ Rama `chore/security-audit` (desde `main`). Node v26.13.0, npm 11.20.0 (no la v2
 | Pixel_API34 | mutación: quitar `blockLocation()` del caso "ubicación bloqueada" (sha256 `d0323c5f…` a `0ea9d95c…`) | el caso falló; restaurado, hash `d0323c5f…` idéntico |
 | Pixel_8 (API 37) | 1 corrida de cada spec nueva | permisos 6/6, ubicación 5/5 (55,3 s y 45,8 s) |
 
+En Pixel4_API30 (Android 11) se omiten 8 casos de estos specs por comandos ausentes en el dispositivo (detección por sondeo, `supportsCommand` en `e2e/helpers/device.ts`); corrida y detalle en la sección 3.
+
 En Pixel_8 no hubo diferencias: el diálogo del sistema (`com.android.permissioncontroller:id/permission_deny_button`), el `START` de `ActivityTaskManager` en logcat y `topResumedActivity` funcionaron igual (los casos que dependen de ellos pasaron). Solo se corrió la suite nueva ahí, no la completa.
 
 **Desviaciones.**
@@ -232,7 +235,7 @@ Captura del escenario c: `docs/img/eva3/depuracion3-4-opcionB-titulo-visible.png
 
 Suite completa con B: 3 de 3 verdes, sin líneas `ANR` en sus logcats. **Incidente previo:** antes de reiniciar el emulador, `permissions.e2e.ts` falló en 5 de 5 corridas (en 4, el caso de cámara y, en cascada, el `beforeEach`; en 1, el primer caso por `fab-add-task` aún no visible; el diálogo de permisos quedó atascado sobre el launcher). Tras un arranque en frío de Pixel_8 pasaron 3 de 3. Se atribuye al estado acumulado del emulador; no se probó con el APK anterior en el emulador degradado, así que no se descarta del todo una influencia de B.
 
-**f) Segundo dispositivo (Pixel4_API30, dato de Camilo).** El defecto también está en Pixel4_API30 (1080x2280, Android 11): tras denegar el permiso, `permission-notice-location` no está en el árbol; el `ScrollView` del formulario mide `[0,237][1080,1280]`, `btn-add-location` `[44,1140][431,1261]`, el pie fijo empieza en y=1324 y `input-title` conserva el foco. Extracto: `docs/evidencia/depuracion3-pixel4-xml.txt`; captura de Camilo: `docs/img/eva3/depuracion3-pixel4-aviso-oculto.jpeg`. **El "después" en Pixel4_API30 queda pendiente de la corrida de Camilo** con el APK nuevo.
+**f) Segundo dispositivo (Pixel4_API30, dato de Camilo).** El defecto también está en Pixel4_API30 (1080x2280, Android 11): tras denegar el permiso, `permission-notice-location` no está en el árbol; el `ScrollView` del formulario mide `[0,237][1080,1280]`, `btn-add-location` `[44,1140][431,1261]`, el pie fijo empieza en y=1324 y `input-title` conserva el foco. Extracto: `docs/evidencia/depuracion3-pixel4-xml.txt`; captura de Camilo: `docs/img/eva3/depuracion3-pixel4-aviso-oculto.jpeg`. **Después en Pixel4_API30:** con `app-release-main.apk` (sha256 `8640d03d…`), "ubicación denegada en el diálogo" y los 2 casos de aviso visible con el teclado abierto (ubicación y cámara) pasaron (corrida de la sección 3, `docs/evidencia/pixel4-api30-suite21.txt`). Antes, con el APK anterior (`app-release.apk`), falló "ubicación denegada en el diálogo" por el aviso tapado: hook `afterTest` de 2026-12-13 20:28:15 UTC, captura `docs/img/eva3/depuracion3-pixel4-aviso-oculto.jpeg` y XML `docs/evidencia/depuracion3-pixel4-xml.txt`. El inicio de esa corrida (2026-12-13 20:26:12 UTC, "Execution of 4 workers started at 2026-12-13T20:26:12.908Z") y el APK ("Running: app-release.apk on Android") salen de la salida del reporter aportada por el usuario; no quedó en `e2e/logs/`.
 
 **g) Compromiso de B.** Al tocar un campo (título o descripción) con el aviso ya visible, el teclado se reabre y el aviso vuelve a quedar bajo el pliegue hasta que el usuario desplaza. **No se midió** el aviso tras reabrir el teclado; en los escenarios solo se midieron los `bounds` de los campos.
 

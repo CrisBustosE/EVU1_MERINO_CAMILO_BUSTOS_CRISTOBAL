@@ -1,0 +1,67 @@
+Pixel4_API30 (Android 11 / API 30): suite E2E completa, 21 pruebas
+Inicio: 2026-12-13T23:36:04.130Z (UTC). Comando: npm run e2e
+E2E_APK = app-release-main.apk del Escritorio (sha256 8640d03d79df39758790532d27243711205595f01579d3907ccdfcc03aeb822d),
+instalado antes con adb install -r. E2E_DEVICE_NAME = Pixel4_API30, udid emulator-5554.
+Extracto literal de e2e/logs/api30-skip-run.txt (local, ignorada por git); se quitan las rutas absolutas, los Session ID
+y el prefijo "[app-release-main.apk Android #0-N]" del reporter.
+
+Sondeos a mano (adb shell, sin argumentos), mismo dispositivo:
+  cmd location providers   -> exit=255, stdout "Unknown command: providers"
+  pm set-permission-flags  -> exit=255, stdout "Unknown command: set-permission-flags"
+
+Líneas [omitido]:
+[0-0] [omitido] cmd location providers no existe en este dispositivo
+[0-1] [omitido] pm set-permission-flags no existe en este dispositivo
+[0-1] [omitido] pm set-permission-flags no existe en este dispositivo
+[0-1] [omitido] pm set-permission-flags no existe en este dispositivo
+
+» specs\location.e2e.ts
+Ubicación
+   - con permiso concedido registra la ubicación y muestra dirección o coordenadas con su precisión
+   - la ubicación guardada se muestra en la lista junto a la tarea
+   - quitar la ubicación antes de guardar vuelve al botón y la tarea se guarda sin ubicación
+   - "Abrir en mapas" lanza un intent VIEW con esquema geo: hacia la app de mapas
+   - al editar, la ubicación es de solo lectura y se conserva
+
+5 skipped (2.4s)
+
+» specs\permissions.e2e.ts
+Permisos
+   ✓ no pide ningún permiso al iniciar la app ni al abrir el formulario
+   ✓ ubicación denegada en el diálogo: aviso con "Abrir ajustes" y se puede guardar sin ubicación
+   ✓ ubicación denegada con el teclado abierto: el aviso queda visible, por encima del pie fijo
+   ✓ cámara denegada con el teclado abierto: el aviso queda visible, por encima del pie fijo
+   ? ubicación bloqueada: el aviso aparece al instante, sin diálogo del sistema
+   - ubicación bloqueada: el aviso aparece al instante, sin diálogo del sistema
+   ? "Abrir ajustes" lleva a los ajustes del sistema y se puede volver a la app
+   - "Abrir ajustes" lleva a los ajustes del sistema y se puede volver a la app
+   ✓ cámara denegada en el diálogo: aviso, la galería sigue disponible y se puede guardar sin foto
+   ? cámara bloqueada: el aviso aparece al instante, sin diálogo del sistema
+   - cámara bloqueada: el aviso aparece al instante, sin diálogo del sistema
+
+5 passing (3m 13.5s)
+3 skipped
+
+(El reporter imprime "?" y luego "-" para las pruebas omitidas desde dentro del caso; son 3 pruebas, no 6.)
+
+» specs\smoke.e2e.ts
+Smoke
+   ✓ abre la app y muestra el título y el botón flotante
+
+1 passing (15.2s)
+
+» specs\tasks.e2e.ts
+Tareas
+   ✓ crea una tarea con título y descripción y la muestra en la lista
+   ✓ con el título vacío muestra el error y no guarda la tarea
+   ✓ edita una tarea y muestra el título nuevo
+   ✓ eliminar: cancelar conserva la tarea y confirmar la quita
+   ✓ la tarea persiste al cerrar y reabrir la app (sin borrar datos)
+   ✓ ordena la lista según la opción elegida
+   ✓ una descripción larga se puede expandir con "Ver más" y contraer con "Ver menos"
+
+7 passing (5m 21.6s)
+
+Spec Files:	 4 passed, 4 total (100% completed) in 00:10:36
+
+Total: 21 pruebas = 13 verdes (permisos 5, smoke 1, tareas 7) + 8 omitidas (ubicación 5, permisos 3). 0 fallos.
