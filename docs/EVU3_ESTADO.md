@@ -15,10 +15,15 @@ Corte: 2026-12-13. Los datos salen de salidas reales de esta sesión; lo que es 
 | #17 | `docs/evu3-pixel4-api30` | `main` | Matriz de dispositivos con la corrida en Pixel4_API30 (aporte de Camilo) |
 | #18 | `chore/security-audit` | `main` | Auditoría de seguridad (sección 8) y `.env` en `.gitignore` |
 | #19 | `test/e2e-device-apis` | `main` | `e2e/helpers/device.ts`, specs de permisos (6) y ubicación (5) |
+| #20 | `docs/evu3-readme` | `main` | Sección de la Unidad 3 del README (Camilo; fusionó Cristóbal) |
+| #21 | `fix/form-keyboard-notices` | `main` | Corrección del teclado (Depuración 3) y regresión E2E |
+| #22 | `docs/readme-eva3-update` | `main` | Actualización del README de la EVA 3 |
+| #23 | `perf/taskitem-measure` | `main` | Caso 2 (sección 11) y scripts `e2e/perf/` |
+| #24 | `test/e2e-api30-skip` | `main` | Omitir casos E2E por capacidad del dispositivo (Camilo; fusionó Camilo) |
 
-Mergeados en `main` (merge commit, no squash): #11 a #18, en el orden #11, #12, #13, #14, #15, #16, #17, #18. El único PR abierto es el #19. Verificado en `main` tras el #16 (`531c449`): `npm test` 21 suites y 139 tests, `tsc --noEmit` y `npm --prefix e2e run typecheck` sin errores, y 1 corrida de `npm run e2e` en Pixel_API34 con 8/8 verdes (124 s).
+Mergeados en `main` con merge commit (no squash): #11 a #24 (quién fusionó cada uno: README, tabla de proceso). `main` en `221f9ae` tras el #24.
 
-Rama actual: `test/e2e-device-apis` (desde `main`), para los specs de permisos y ubicación. Lo ya integrado en `main` de la cadena:
+Lo ya integrado en `main` de la cadena:
 - `e2e/wdio.conf.ts`: hook `afterTest` (guarda screenshot y page source en `e2e/logs/` si una prueba falla) y `'appium:autoLaunch': false`.
 - `e2e/helpers/app.ts`: `resetApp()` con espera de la tarea (Depuración 1, sección 4).
 - `docs/img/eva3/` (`pixel-api34-app.png`, `depuracion1-splash-bloqueado.png`, `pixel4-api30-e2e.png`), `docs/evidencia/` y este archivo.
@@ -57,6 +62,27 @@ Antes del cambio en `resetApp()`, en Pixel_API34: 8 corridas completas, 3 con el
 
 Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3 / 9,4 / 9,8 s; tareas 4m 0,5 s / 3m 41,6 s / 3m 35,8 s. Entre la corrida 1 y la 2 se actualizó `main` con `git pull` (sin cambios en `e2e/`). Captura de la corrida 1: `docs/img/eva3/pixel4-api30-e2e.png`. El total es el tiempo completo que informa WebdriverIO (incluye levantar Appium y crear la sesión de cada archivo de pruebas), por eso no coincide con la suma de smoke y tareas. El tiempo es mayor que en Pixel_8 y Pixel_API34 por el equipo anfitrión y el renderizado por software, no por la app.
 
+## 3b. Suite de 21 verificada (hash del APK instalado leído en el dispositivo)
+
+APK de `main` (`8640d03d79df3975…`). Fuente: `docs/evidencia/matriz-final.txt` y `docs/evidencia/pixel4-api30-suite21.txt`.
+
+| Dispositivo | Corrida | Pasan | Fallan | Omitidas | Tiempo | Hash instalado |
+|---|:---:|:---:|:---:|:---:|---|---|
+| Pixel_8 | 1 | 21 | 0 | 0 | 320 s | leído antes y después |
+| Pixel_8 | 2 | 21 | 0 | 0 | 276 s | antes a mano justo antes de lanzar; después tras la corrida |
+| Pixel_8 | 3 | 21 | 0 | 0 | 238 s | leído antes y después |
+| Pixel_API34 | 1 | 21 | 0 | 0 | 264 s | leído antes y después |
+| Pixel_API34 | 2 | 21 | 0 | 0 | 267 s | leído antes y después |
+| Pixel_API34 | 3 | 21 | 0 | 0 | 268 s | leído antes y después |
+| Pixel4_API30 | 1 | 13 | 0 | 8 (capacidad) | 10:36 (tiempo total de la corrida) | el del archivo instalado con `adb install -r`, no leído en el dispositivo |
+
+- Pixel_8: 3 corridas válidas de 5 intentadas con `main`; se descartaron la que se colgó a las 14 pruebas y la que encontró el emulador `offline` (causa no investigada).
+- Descartada: la primera serie final (Pixel_8 ×3 a 21/21 con la variante instrumentada `612cb096…`; Pixel_API34 ×3 a 17/4 con APK no verificado, mismas 4 fallas de ubicación que el baseline anterior a #21).
+- Pixel_API34, `permissions.e2e.ts` solo: baseline pre-#21 (`2d8e0a7b…`, `install -r`) 4 pasan / 4 fallan; `main` con desinstalación e instalación limpia, 8 de 8; una corrida por APK.
+- Se observó que el hash instalado no cambió tras corridas con `E2E_APK`, coherente con que Appium no reinstala un APK con el mismo `versionCode` (no probado). Antes de cada serie: desinstalar, instalar y verificar el hash.
+- Observación: con el emulador Pixel_8 de horas encendido fallaron 3 casos de cámara de `permissions.e2e.ts` (18/3 en 3 corridas; solo `permissions` sobre `main` 5/3), con APK no verificado; no se probó la causa.
+- La corrida 1 de Pixel_API34 de una serie anterior se perdió (registro borrado).
+
 ## 4. Depuración 1: `fab-add-task` no aparece (splash bloqueado)
 
 **a) Síntoma.** `fab-add-task` no se encuentra de forma intermitente: 1 de 4 corridas en API 34 en frío; luego en el ciclo 3 de desinstalar + suite y en el ciclo 1 con `autoLaunch:false`. Las pruebas fallidas fueron distintas: la 1, la 1 y la 7. Error: `Can't call click on element ... resourceId("fab-add-task") because element wasn't found`.
@@ -94,7 +120,8 @@ Pixel4_API30 (corrida de Camilo con `npm run e2e`, dato del usuario): smoke 12,3
 - Specs de foto (permisos y ubicación hechos, sección 9).
 - Caso 2 (rendimiento) cerrado como resultado negativo (sección 11).
 - Casos del FAB sobre "Eliminar" (el del teclado está resuelto: sección 10).
-- README final en la raíz. Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
+- Matriz de la suite de 21 verificada en los tres emuladores (sección 3b); causa del cuelgue de Pixel_8 sin investigar.
+- README final en la raíz (rama `docs/readme-final`, en revisión). Entrega (datos del usuario): URL del repo en un txt; todo en `main` antes del lunes 14 a las 23:59; capturas dentro del repo; tag `eva3-entrega`.
 
 ## 6. Reglas de trabajo
 
