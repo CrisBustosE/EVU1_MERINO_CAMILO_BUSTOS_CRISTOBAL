@@ -8,6 +8,7 @@ import {
   foregroundPackage,
   isGranted,
   openForm,
+  skipUnlessSupported,
 } from '../helpers/device';
 import { byTestId, byText } from '../helpers/selectors';
 import { taskId } from '../helpers/tasks';
@@ -88,7 +89,8 @@ describe('Permisos', () => {
     await expectAboveFooter('permission-notice-camera-settings');
   });
 
-  it('ubicación bloqueada: el aviso aparece al instante, sin diálogo del sistema', async () => {
+  it('ubicación bloqueada: el aviso aparece al instante, sin diálogo del sistema', async function () {
+    skipUnlessSupported(this, 'pm', 'set-permission-flags');
     blockLocation();
     await openForm();
     await byTestId('btn-add-location').click();
@@ -98,7 +100,8 @@ describe('Permisos', () => {
     await expect(byTestId(DIALOG_DENY)).not.toExist();
   });
 
-  it('"Abrir ajustes" lleva a los ajustes del sistema y se puede volver a la app', async () => {
+  it('"Abrir ajustes" lleva a los ajustes del sistema y se puede volver a la app', async function () {
+    skipUnlessSupported(this, 'pm', 'set-permission-flags');
     blockLocation();
     await openForm();
     await byTestId('btn-add-location').click();
@@ -126,7 +129,8 @@ describe('Permisos', () => {
     await saveWithoutAttachment('Sin foto');
   });
 
-  it('cámara bloqueada: el aviso aparece al instante, sin diálogo del sistema', async () => {
+  it('cámara bloqueada: el aviso aparece al instante, sin diálogo del sistema', async function () {
+    skipUnlessSupported(this, 'pm', 'set-permission-flags');
     blockPermissions('android.permission.CAMERA');
     await openForm();
     await byTestId('btn-take-photo').click();
