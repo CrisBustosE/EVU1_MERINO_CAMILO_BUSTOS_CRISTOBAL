@@ -506,9 +506,9 @@ Por indicación del profesor, el centro de la EVA 3 son las pruebas automatizada
 
 | Dispositivo | Sistema | Pantalla | Equipo | Qué se ejecutó |
 |---|---|---|---|---|
-| Pixel_8 (AVD) | Android 17 / API 37, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8, specs de permisos y ubicación por separado, y suite de 21 |
-| Pixel_API34 (AVD) | Android 14 / API 34, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8 y suite de 19 (antes de #21) |
-| Pixel4_API30 (AVD) | Android 11 / API 30, x86_64, Google APIs | 1080x2280, 440 dpi | Camilo (i3-10110U, 12 GB, WHPX; renderizado por software) | Suite de 8 |
+| Pixel_8 (AVD) | Android 17 / API 37, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8, specs de permisos y ubicación por separado, y suite de 21 (3 corridas verificadas) |
+| Pixel_API34 (AVD) | Android 14 / API 34, x86_64 | 1080x2400, 420 dpi | Cristóbal | Suite de 8, suite de 19 (antes de #21) y suite de 21 (3 corridas verificadas) |
+| Pixel4_API30 (AVD) | Android 11 / API 30, x86_64, Google APIs | 1080x2280, 440 dpi | Camilo (i3-10110U, 12 GB, WHPX; renderizado por software) | Suite de 8 y suite de 21 (13 pasan, 8 omitidas por capacidad, 0 fallan) |
 | iPhone 14 (físico) | iOS 27.2.1 | — | Camilo | Pruebas manuales en Expo Go (Unidad 3): 9/9 (crear, título vacío, editar, foto, ubicación, abrir en Apple Maps, ordenar, persistencia al cerrar y reabrir, y eliminar con modal) |
 
 Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 2).
@@ -580,8 +580,10 @@ Datos de los AVD leídos con `adb shell getprop` y `wm size`/`wm density` ([`doc
 - **Intento A (descartado):** `scrollToEnd` al aparecer el aviso (`onContentSizeChange` y `onLayout`). Pasaron los casos nuevos, pero apareció una regresión: en el escenario c (aviso de permiso, tocar el título) los `bounds` del campo eran `[0,0]`, título fuera de vista.
 - **Solución B:** `Keyboard.dismiss()` al pulsar "Agregar ubicación", "Tomar foto" y "Elegir de galería", antes de pedir el permiso (`dismissKeyboardThen` en `TaskFormScreen.tsx`). Se retiró el código de scroll.
 - **Resultado (Pixel_8):** escenarios a a e visibles (c pasó de `[0,0]` a `[403,529]`; en e el teclado no vuelve y el aviso queda en `[1348,1572]`); `permissions.e2e.ts` 8/8 en 3 corridas tras arranque en frío; suite completa de 21: 3/3 verdes (232, 236, 253 s), sin líneas `ANR` en sus logcats. Jest: 142 pruebas. Con A hubo 1 fallo en 7 corridas completas: un ANR de la app Ajustes del sistema ("Settings isn't responding") dejó su diálogo sobre la pantalla; se atribuye al emulador y no volvió en las corridas 4 a 7; muestra pequeña, sin relación demostrada con el cambio.
-- **Tradeoff:** al tocar un campo con el aviso ya visible, el teclado se reabre y el aviso puede volver a quedar bajo el pliegue hasta desplazar. No se midió el aviso tras reabrir el teclado. Además, antes de reiniciar el emulador, `permissions.e2e.ts` falló en 5 de 5 corridas (en 4, el caso de cámara y, en cascada, el `beforeEach`; en 1, el primer caso por `fab-add-task` aún no visible); tras un arranque en frío pasó 8/8 en 3 de 3 corridas. Se atribuye al estado del emulador, sin descartar del todo una influencia de B.
-- **Después en Pixel4_API30:** <!-- PENDIENTE: Camilo corre la suite con el APK nuevo -->
+- **Tradeoff:** al tocar un campo con el aviso ya visible, el teclado se reabre y el aviso puede volver a quedar bajo el pliegue hasta desplazar. No se midió el aviso tras reabrir el teclado. Además, antes de reiniciar el emulador, `permissions.e2e.ts` falló en 5 de 5 corridas (APK instalado sin verificar) (en 4, el caso de cámara y, en cascada, el `beforeEach`; en 1, el primer caso por `fab-add-task` aún no visible); tras un arranque en frío pasó 8/8 en 3 de 3 corridas. Se atribuye al estado del emulador, sin descartar del todo una influencia de B.
+- **Segundo dispositivo (Pixel4_API30, dato de Camilo):** el defecto también está ahí (1080x2280, Android 11): tras denegar el permiso, `permission-notice-location` no está en el árbol; el `ScrollView` del formulario mide `[0,237][1080,1280]`, `btn-add-location` `[44,1140][431,1261]`, el pie fijo empieza en y=1324 y `input-title` conserva el foco ([`depuracion3-pixel4-xml.txt`](docs/evidencia/depuracion3-pixel4-xml.txt)).
+- **Después en Pixel4_API30 (dato de Camilo):** con el APK de `main` (`8640d03d…`), los dos casos con el teclado abierto (ubicación y cámara denegadas) pasan ([`pixel4-api30-suite21.txt`](docs/evidencia/pixel4-api30-suite21.txt)).
+- **Después en Pixel_API34:** `permissions.e2e.ts` solo, una corrida por APK, con el hash instalado verificado. APK baseline anterior a #21 (`2d8e0a7b…`): 4 pasan y 4 fallan (ubicación bloqueada, ubicación denegada en el diálogo, "Abrir ajustes" y ubicación denegada con el teclado abierto). APK de `main` (`8640d03d…`), tras desinstalar e instalar: 8 de 8 ([`matriz-final.txt`](docs/evidencia/matriz-final.txt)).
 - **Evidencia:** [`depuracion3-corrida3-anr-ajustes.txt`](docs/evidencia/depuracion3-corrida3-anr-ajustes.txt), [`depuracion3-gradle-build.txt`](docs/evidencia/depuracion3-gradle-build.txt), [`depuracion3-pixel4-xml.txt`](docs/evidencia/depuracion3-pixel4-xml.txt).
 
 | Teclado abierto: aviso fuera de vista | Tras el scroll (intento A) | Teclado cerrado: aviso visible |
@@ -626,15 +628,28 @@ npm run e2e
 
 El tiempo total incluye levantar Appium y crear la sesión de cada spec. Pixel4_API30 es más lento por el equipo anfitrión y el renderizado por software, no por la app.
 
-**Resultados, suite de 21 y specs de permisos y ubicación:**
+**Resultados, suite de 21 (smoke, tareas, permisos y ubicación), APK de `main` (sha256 `8640d03d…`):**
 
-| Dispositivo | Corridas | Resultado | Tiempo |
-|---|---|---|---|
-| Pixel_8 | 3 seguidas de la suite completa (21 pruebas), APK final | 3/3 verdes | 232, 236, 253 s |
-| Pixel_API34 | 3 seguidas de la suite de 19 (antes de #21) | 3/3 verdes | 209, 219, 210 s |
-| Pixel4_API30 | <!-- PENDIENTE: Camilo completa: suite de 19 en Pixel4_API30 --> | | |
+| Dispositivo | Corrida | Pasan | Fallan | Omitidas | Tiempo | Hash del APK instalado |
+|---|:---:|:---:|:---:|:---:|---|---|
+| Pixel_8 | 1 | 21 | 0 | 0 | 320 s | leído en el dispositivo, antes y después |
+| Pixel_8 | 2 | 21 | 0 | 0 | 276 s | leído en el dispositivo (antes, a mano justo antes de lanzar; después, tras la corrida) |
+| Pixel_8 | 3 | 21 | 0 | 0 | 238 s | leído en el dispositivo, antes y después |
+| Pixel_API34 | 1 | 21 | 0 | 0 | 264 s | leído en el dispositivo, antes y después |
+| Pixel_API34 | 2 | 21 | 0 | 0 | 267 s | leído en el dispositivo, antes y después |
+| Pixel_API34 | 3 | 21 | 0 | 0 | 268 s | leído en el dispositivo, antes y después |
+| Pixel4_API30 | 1 | 13 | 0 | 8 | 10:36 (tiempo total de la corrida) | el del archivo instalado con `adb install -r`, no leído en el dispositivo |
 
-Fuente: [`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), secciones 9 y 10. Como control, al quitar el bloqueo del permiso en el caso "ubicación bloqueada" la prueba falla; al restaurarlo vuelve a pasar.
+Pixel_8 cuenta 3 corridas válidas de 5 intentadas con `main`: la 1 es de la serie con desinstalación e instalación manual y la 2 y la 3 se hicieron después, tras un arranque en frío; las otras 2 se descartaron (una se colgó a las 14 pruebas y la otra encontró el dispositivo sin conexión; causa no investigada). Las 8 omitidas de Pixel4_API30 son por capacidad: ese Android no tiene `cmd location providers` ni `pm set-permission-flags` (ubicación 5 y permisos 3). Fuentes: [`matriz-final.txt`](docs/evidencia/matriz-final.txt) y [`pixel4-api30-suite21.txt`](docs/evidencia/pixel4-api30-suite21.txt). Como control, al quitar el bloqueo del permiso en el caso "ubicación bloqueada" la prueba falla; al restaurarlo vuelve a pasar ([`docs/EVU3_ESTADO.md`](docs/EVU3_ESTADO.md), sección 9).
+
+**Método y limitaciones de las corridas finales:**
+
+- La primera serie de corridas finales se descartó al verificar los hashes instalados: Pixel_8 tenía la variante instrumentada del caso 2 (`612cb096…`), no `main`; en Pixel_API34 el APK no se había verificado y el conjunto de fallas (4 casos de ubicación de `permissions.e2e.ts`) coincide con el del baseline anterior a #21. Se repitió con desinstalación, instalación manual y hash verificado antes y después.
+- Se observó que el hash instalado no cambió tras corridas con `E2E_APK`; es coherente con que Appium no reinstala un APK con el mismo `versionCode` (no probado). Práctica: desinstalar, instalar y verificar el hash antes de cada serie.
+- Pixel_8, corridas descartadas con `main`: en la 2, "edita una tarea" agotó los 90 s y el `screenshot` del hook también agotó su espera (14 pruebas completas, adb "error: closed"); en la 3, `emulator-5554` quedó `offline` y no había procesos del emulador. Causa no investigada.
+- Observación: con el emulador Pixel_8 de horas encendido, 3 casos de cámara de `permissions.e2e.ts` fallaron (3 corridas completas: 18 pasan y 3 fallan; solo `permissions` sobre `main`: 5 pasan y 3 fallan). El APK instalado en esas corridas no se verificó. Tras el arranque en frío, las corridas pasaron 21 de 21 (en la primera serie con la variante instrumentada del caso 2; después, con main verificado en las corridas 2 y 3 de Pixel_8). No se probó la causa.
+- La corrida 1 de Pixel_API34 de una serie anterior se perdió (su registro se borró) y no se usa.
+- Una sola corrida válida por combinación de APK e instalación en `permissions.e2e.ts` solo (Pixel_API34); no se midió la variación entre corridas.
 
 **Límites de la suite E2E:** el timeout del GPS no se reproduce con una fuente de ubicación activa y queda cubierto por Jest; la dirección depende del geocodificador del sistema, por eso se acepta dirección o coordenadas; el sistema oculta la URI del intent de mapas en logcat, así que las coordenadas las verifica el test Jest de `maps.ts`.
 
@@ -671,6 +686,9 @@ El responsable es quien escribió los commits del PR.
 | #19 | `test/e2e-device-apis` | Cristóbal | Fusionado por Cristóbal | Specs de permisos y ubicación |
 | #20 | `docs/evu3-readme` | Camilo | Fusionado por Cristóbal | Sección de la Unidad 3 del README |
 | #21 | `fix/form-keyboard-notices` | Cristóbal | Fusionado por Cristóbal | Corrección del teclado (Depuración 3) y regresión E2E |
+| #22 | `docs/readme-eva3-update` | Cristóbal | Fusionado por Cristóbal | Actualización de la sección de la EVA 3 del README |
+| #23 | `perf/taskitem-measure` | Cristóbal | Fusionado por Cristóbal | Caso 2 (rendimiento de `TaskItem`), resultado negativo y scripts `e2e/perf/` |
+| #24 | `test/e2e-api30-skip` | Camilo | Fusionado por Camilo | Omitir casos E2E cuando faltan comandos de adb en el dispositivo |
 
 ## Uso de agentes de IA
 

@@ -1,0 +1,57 @@
+Matriz final de la suite E2E (21 pruebas). main en 221f9ae (merge del #24); APK de main = sha256 8640d03d79df3975...
+Tiempo = pared del comando `wdio run` (incluye Appium y sesiones). Omitidas = 0 líneas "[omitido]" y 0 "skipped" en el log.
+
+== 1. FILAS VERIFICADAS (hash del APK instalado leído con pm path + adb pull + sha256, antes y después) ==
+
+Pixel_API34, APK main 8640d03d79df3975, `adb uninstall` + `adb install` manual, 1 sola instalación, solo este emulador:
+Corrida  Pasan  Fallan  Omitidas  Tiempo  Hash antes -> después
+1        21     0       0         264 s   8640d03d79df -> 8640d03d79df
+2        21     0       0         267 s   8640d03d79df -> 8640d03d79df
+3        21     0       0         268 s   8640d03d79df -> 8640d03d79df
+Logs: e2e/logs/verif-20261213-2229-Pixel_API34-{1,2,3}.txt (ignorada por git).
+
+Pixel_API34, permissions.e2e.ts solo (8 pruebas), corridas únicas con hash verificado:
+APK                                Instalación        Pasan  Fallan  Casos fallidos
+baseline pre-#21 2d8e0a7bf5a54a5c  adb install -r     4      4       ubicación bloqueada; ubicación denegada en el diálogo;
+                                                                     "Abrir ajustes" lleva a los ajustes; ubicación denegada con el teclado abierto
+main 8640d03d79df3975              uninstall+install  8      0       -
+
+== 2. FILAS NO VÁLIDAS COMO RESULTADO DE main ==
+
+Pixel_API34 x3 en frío + 1 solitaria de permissions (4 fallos de ubicación en cada una; 17 pasan / 4 fallan / 0 omitidas en las completas;
+tiempos 338, 297 y 291 s; logs final-20261213-2154-Pixel_API34-{1,2,3}.txt y final-20261213-2210-Pixel_API34-solo-permissions.txt):
+APK instalado no verificado; el conjunto de fallas coincide con el del APK baseline anterior al #21; no vale como resultado de main.
+
+Pixel_8 x3 en frío (21 pasan / 0 fallan / 0 omitidas; 274, 246 y 271 s; logs final-20261213-2154-Pixel_8-{1,2,3}.txt):
+APK realmente instalado en Pixel_8 al verificarlo después: sha256 612cb096917f1fb4... = e2e/logs/perf/inst-B.apk (variante B del caso 2,
+instrumentada; no fusionada). El arranque en frío no desinstala la app y los logs no lo muestran; por lo tanto no valen como resultado de main.
+Hace falta repetir Pixel_8 con desinstalación + instalación de main y hash verificado.
+
+== 3. Corridas anteriores: emuladores con horas encendidos, antes del arranque en frío (APK instalado no verificado) ==
+Pixel_8 x3 (concurrentes con API34)       18 pasan / 3 fallan / 0 omitidas  (casos de cámara en permissions)
+Pixel_API34 x2 (concurrentes con Pixel_8)  17 pasan / 4 fallan / 0 omitidas  (casos de ubicación en permissions)
+Control "main", solo permissions.e2e.ts en Pixel_8: 5 pasan / 3 fallan; Pixel_8 solo en la rama del PR #24: 5 / 3.
+Nota: la corrida Pixel_API34 #1 de esa serie se perdió (un rm -f con comodín borró su log); por eso son 2 y no 3.
+
+== 4. Pixel_8 con main 8640d03d79df3975 (adb uninstall + adb install manual, hash leído tras instalar = 8640d03d...) ==
+Corrida  Pasan  Fallan  Omitidas  Tiempo   Hash antes -> después            Observación
+1        21     0       0         320 s    8640d03d79df -> 8640d03d79df     verificada
+2        14     0       0         975 s    8640d03d79df -> (no verificado)  incompleta: "Tareas edita una tarea..." agotó 90 s, el screenshot del hook
+                                                                              también agotó su espera ("Request timed out") y adb respondió "error: closed";
+                                                                          el hash "después" salió de un pull fallido (archivo anterior): no vale.
+3        -      -       -         170 s    no verificado                    inválida: emulator-5554 "device offline"/"not found" (sin procesos qemu);
+                                                                          el log solo tiene el error de conexión (0 pruebas ejecutadas).
+Estado: 1 corrida válida (21/21). No hay 3 corridas verificadas en Pixel_8. Causa del cuelgue del emulador no investigada.
+Logs: e2e/logs/verif-20261213-2251-Pixel_8-{1,2,3}.txt
+
+== 5. Pixel_8 con main: 2 corridas más tras arranque en frío (-no-snapshot-load, solo Pixel_8; API34 apagado) ==
+Arranque: boot_completed=1, get-state=device, uptime 34,9 s. Hash instalado leído antes de empezar: 8640d03d79df3975... (no se reinstaló).
+Corrida  Pasan  Fallan  Omitidas  Tiempo   get-state / hash antes   get-state / hash después
+2 (nueva) 21    0       0         276 s    device / 8640d03d79df (*) device / 8640d03d79df (**)
+3 (nueva) 21    0       0         238 s    device / 8640d03d79df    device / 8640d03d79df
+(*)  Verificado a mano justo antes de lanzar la corrida; el chequeo del script lo registró como "no verificado" por un \r en la salida
+     de get-state bajo pty (error del script, corregido para la corrida 3). No se usó ningún hash viejo.
+(**) Leído a mano justo después de la corrida (sin acciones intermedias).
+Logs: e2e/logs/verif2-20261213-2328-Pixel_8-r2.txt, e2e/logs/verif2-20261213-2332-Pixel_8-r3.txt
+Resumen Pixel_8 con main verificado: 3 corridas válidas de 21/21 (320 s de la sección 4 y 276 y 238 s de esta), 0 omitidas.
+Descartadas de la sección 4: corrida 2 (colgada, 14 pruebas) y corrida 3 (emulador offline); causa no investigada.
